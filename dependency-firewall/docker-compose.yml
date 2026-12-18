@@ -1,0 +1,30 @@
+# Standalone run of the dependency firewall. Workstream 4 can copy this service into the lab's
+# main compose file / `make up`.
+#
+#   echo "DEPFW_ADMIN_TOKEN=$(python -c 'import secrets;print(secrets.token_urlsafe(32))')" > .env
+#   docker compose up -d --build
+#   curl http://127.0.0.1:8080/api/health
+services:
+  depfw:
+    build: .
+    image: depfw:0.1.0
+    ports:
+      - "127.0.0.1:8080:8080"          # lab services should reach it as http://depfw:8080 on the internal network
+    environment:
+      DEPFW_ADMIN_TOKEN: ${DEPFW_ADMIN_TOKEN:?set DEPFW_ADMIN_TOKEN in .env}
+      DEPFW_WEBHOOK_URL: ${DEPFW_WEBHOOK_URL:-}
+      DEPFW_PUBLIC_URL: ${DEPFW_PUBLIC_URL:-}
+    volumes:
+      - depfw-data:/app/data                      # sqlite, events.jsonl, artifact cache (keep: holds approvals)
+      - ./internal-registry:/app/internal-registry:ro   # CI publishes internal packages here
+      - ./policy:/app/policy:ro                   # policy is reviewed in git, read-only at runtime
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  depfw-data:
