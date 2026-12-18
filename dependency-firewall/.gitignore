@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# runtime state: sqlite db, event log, downloaded package cache
+# (anchored, so depfw/data/ with the typosquat reference lists is still committed)
+/data/
+# real internal packages are published by CI, not committed
+/internal-registry/
+.env
