@@ -22,10 +22,14 @@ services:
       TRUSTLINE_API_URL: ${TRUSTLINE_API_URL:-http://control-plane:8000}
       TRUSTLINE_API_TOKEN: ${TRUSTLINE_API_TOKEN:-}
       DEPFW_URL: ${DEPFW_URL:-http://depfw}
+      DEPFW_GROUND_TRUTH: ${DEPFW_GROUND_TRUTH:-/app/vulnmart/ground_truth.json}
     volumes:
       - depfw-data:/app/data                      # sqlite, events.jsonl, artifact cache (keep: holds approvals)
       - ./internal-registry:/app/internal-registry:ro   # CI publishes internal packages here
       - ./policy:/app/policy:ro                   # policy is reviewed in git, read-only at runtime
+      # workstream 1's files, read-only: internal_packages.txt and ground_truth.json
+      - ../source-security:/app/source-security:ro
+      - ../vulnmart:/app/vulnmart:ro
     networks: [trustline-lab]
     read_only: true
     tmpfs:

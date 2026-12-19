@@ -15,7 +15,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONPATH=/app \
-    DEPFW_POLICY=/app/policy/policy.yaml
+    DEPFW_POLICY=/app/policy/policy.yaml \
+    DEPFW_INTERNAL_PACKAGES=/app/source-security/internal_packages.txt
 
 ARG PIP_INDEX_URL=https://pypi.org/simple/
 WORKDIR /app

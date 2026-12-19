@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fnmatch
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -10,6 +11,8 @@ from pathlib import Path
 import yaml
 
 from .models import Ecosystem
+
+log = logging.getLogger("depfw.config")
 
 DEFAULT_UPSTREAMS = {
     "pypi_simple": "https://pypi.org/simple",
@@ -68,6 +71,7 @@ class Policy:
     data_dir: Path = Path("data")
     internal_registry_dir: Path = Path("internal-registry")
     internal_namespaces: dict = field(default_factory=dict)  # ecosystem -> [prefixes]
+    internal_names: dict = field(default_factory=dict)       # ecosystem -> {exact names} (WS1's list)
     cooldown_days: dict = field(default_factory=dict)         # ecosystem -> days
     cooldown_unknown_time: str = "quarantine"
     typosquat_enabled: bool = True
@@ -85,6 +89,8 @@ class Policy:
     # ---- helpers used by the checks -------------------------------------------------
     def is_internal(self, ecosystem: Ecosystem, name: str) -> bool:
         name = normalize_name(ecosystem, name)
+        if name in self.internal_names.get(ecosystem.value, ()):
+            return True
         for prefix in self.internal_namespaces.get(ecosystem.value, []):
             if name.startswith(normalize_name(ecosystem, prefix)):
                 return True
@@ -132,6 +138,10 @@ def policy_from_dict(raw: dict, base_dir: Path = Path(".")) -> Policy:
         "go": internal.get("go_prefixes", []),
     }
 
+    names_file = os.environ.get("DEPFW_INTERNAL_PACKAGES") or internal.get("names_file")
+    if names_file:
+        p.internal_names = load_internal_names(base_dir / names_file)   # absolute paths stay absolute
+
     cd = raw.get("cooldown") or {}
     p.cooldown_days = {"default": cd.get("days", 7), **(cd.get("per_ecosystem") or {})}
     p.cooldown_unknown_time = cd.get("unknown_publish_time", "quarantine")
@@ -157,3 +167,34 @@ def policy_from_dict(raw: dict, base_dir: Path = Path(".")) -> Policy:
     p.osv_enabled = (raw.get("osv") or {}).get("enabled", False)
     p.metadata_ttl_seconds = raw.get("metadata_ttl_seconds", p.metadata_ttl_seconds)
     return p
+
+
+def load_internal_names(path: Path) -> dict[str, set[str]]:
+    """Workstream 1's source-security/internal_packages.txt: our private package names,
+    which must never be fetched from a public registry (dependency confusion).
+
+    One entry per line, '#' starts a comment. An entry is either a purl
+    (pkg:npm/%40vulnmart/auth) for one ecosystem, or a bare name (vulnmart-utils),
+    which is treated as internal in every ecosystem.
+    """
+    from .purl import PurlError, parse_purl   # late import: purl imports this module
+    names: dict[str, set[str]] = {e.value: set() for e in Ecosystem}
+    if not Path(path).is_file():
+        log.warning("internal package list %s not found; using only the prefixes in policy.yaml", path)
+        return names
+    for lineno, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        entry = raw.split("#", 1)[0].strip()
+        if not entry:
+            continue
+        if entry.startswith("pkg:"):
+            try:
+                eco, name, _ = parse_purl(entry)
+            except PurlError as e:
+                log.warning("%s:%d: ignoring %r (%s)", path, lineno, entry, e)
+                continue
+            names[eco.value].add(name)
+        else:
+            for eco in Ecosystem:
+                names[eco.value].add(normalize_name(eco, entry))
+    log.info("loaded %d internal package names from %s", sum(map(len, names.values())), path)
+    return names

@@ -19,6 +19,9 @@ data_dir: data                     # sqlite db, events.jsonl, artifact cache
 # (dependency-confusion defence). Matching is by prefix after name normalisation.
 internal:
   registry_dir: internal-registry
+  # Exact internal names from workstream 1 (one name or purl per line). Missing file = warning only.
+  # In the container DEPFW_INTERNAL_PACKAGES points at the mounted copy instead.
+  names_file: ../source-security/internal_packages.txt
   pypi_prefixes: ["vulnmart-"]
   npm_scopes: ["@vulnmart/", "vulnmart-"]
   go_prefixes: ["github.com/vulnmart/", "vulnmart.internal/"]
