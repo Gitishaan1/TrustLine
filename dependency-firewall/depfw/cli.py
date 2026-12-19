@@ -2,7 +2,7 @@
 
   depfw serve [--host 0.0.0.0]                        lab ports: 8100 admin, 8101 PyPI, 8102 npm, 8103 Go
   depfw serve --single-port 8100                      everything on one port (local development)
-  depfw lockcheck PATH [--policy-url URL] [--format text|json|sarif]   CI gate
+  depfw lockcheck PATH [--policy-url URL] [--format text|json|sarif|findings]   CI gate
   depfw capscan FILE                                  R1: capabilities of one archive
   depfw capdiff OLD_FILE NEW_FILE                     R1: what changed between two archives
   depfw quarantine [--status pending]                 list the review queue
@@ -79,6 +79,9 @@ def cmd_lockcheck(a):
         lockfile.check_policy(res, a.policy_url)
     if a.format == "sarif":
         out = json.dumps(lockfile.to_sarif(res), indent=2)
+    elif a.format == "findings":   # common finding format; repo/commit from GitHub Actions if present
+        out = json.dumps(lockfile.to_findings(res, os.environ.get("GITHUB_REPOSITORY"),
+                                              os.environ.get("GITHUB_SHA")), indent=2)
     elif a.format == "json":
         out = json.dumps(lockfile.to_json(res), indent=2)
     else:
@@ -124,7 +127,7 @@ def main(argv=None):
     s.add_argument("--policy-url", help="also evaluate every locked package against the running firewall admin API, e.g. http://depfw:8100")
     s.add_argument("--index", help="allowed pip index URL, e.g. http://depfw:8101/simple/")
     s.add_argument("--registry", help="allowed npm registry URL, e.g. http://depfw:8102/")
-    s.add_argument("--format", choices=["text", "json", "sarif"], default="text")
+    s.add_argument("--format", choices=["text", "json", "sarif", "findings"], default="text")
     s.add_argument("--fail-on", default="high", choices=["low", "medium", "high", "critical"])
     s.add_argument("-o", "--output")
     s.set_defaults(fn=cmd_lockcheck)

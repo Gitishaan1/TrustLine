@@ -66,29 +66,37 @@ def _label(name: str, version: str | None) -> str:
     return name if not version or version == "*" else f"{name}@{version}"
 
 
-def finding(f: Finding, purl: str, name: str, version: str | None,
-            ground_truth_id: str | None = None, evidence_ref: str | None = None) -> dict:
-    """One firewall Finding in the common finding format. Fields that do not apply are null."""
-    ftype, title = REPORTED_CHECKS[f.check]
+def finding_doc(ftype: str, severity: str, title: str, description: str, component: str | None = None,
+                location: dict | None = None, repo: str | None = None, commit: str | None = None,
+                evidence_ref: str | None = None, ground_truth_id: str | None = None) -> dict:
+    """The common finding format (guide 5.5). Fields that do not apply are null."""
     return {
         "schema_version": SCHEMA_VERSION,
         "id": str(uuid.uuid4()),
         "source": SOURCE,
         "workstream": WORKSTREAM,
         "type": ftype,
-        "severity": f.severity if f.severity in SEVERITIES else "medium",
-        "title": f"{title}: {_label(name, version)}",
-        "description": f.message,
-        "component": purl,
+        "severity": severity if severity in SEVERITIES else "medium",
+        "title": title,
+        "description": description,
+        "component": component,
         "artifact": None,          # image digests are not known at package level
-        "repo": None,
-        "commit": None,
-        "location": None,
+        "repo": repo,
+        "commit": commit,
+        "location": location,
         "cve": None,
         "evidence_ref": evidence_ref,
         "detected_at": now_utc(),
         "ground_truth_id": ground_truth_id,
     }
+
+
+def finding(f: Finding, purl: str, name: str, version: str | None,
+            ground_truth_id: str | None = None, evidence_ref: str | None = None) -> dict:
+    """One firewall check result as a common-format finding."""
+    ftype, title = REPORTED_CHECKS[f.check]
+    return finding_doc(ftype, f.severity, f"{title}: {_label(name, version)}", f.message, component=purl,
+                       evidence_ref=evidence_ref, ground_truth_id=ground_truth_id)
 
 
 def _rule_of_override(overridden_by: str | None) -> str | None:

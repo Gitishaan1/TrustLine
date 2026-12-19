@@ -84,3 +84,11 @@ def test_cli_exit_codes(capsys):
     assert main(["lockcheck", str(FIX / "ok-python"), "--index", INDEX]) == 0
     assert main(["lockcheck", str(FIX / "nc02-py-no-hash")]) == 1
     assert "RESULT: FAIL" in capsys.readouterr().out
+
+
+def test_findings_output_uses_common_format():
+    res = lockfile.check_path(FIX / "nc01-py-unpinned", allowed_index=INDEX)
+    docs = lockfile.to_findings(res, repo="group05/trustline", commit="abc123")
+    assert docs and all(d["type"] == "policy-violation" and d["workstream"] == 2 for d in docs)
+    assert docs[0]["location"]["file"].endswith("requirements.txt") and docs[0]["location"]["line"] >= 1
+    assert docs[0]["repo"] == "group05/trustline" and docs[0]["commit"] == "abc123"
