@@ -11,6 +11,7 @@ Order of evaluation (most authoritative first):
   -> strictest verdict wins
   8. human decisions: an approved quarantine entry turns QUARANTINE into ALLOW,
      a rejected one turns it into BLOCK. Approvals never override a BLOCK.
+     An admin quarantine (POST /admin/quarantine) then holds the package anyway.
   9. kill switch: while active, nothing new comes from the public registries.
 """
 from __future__ import annotations
@@ -170,6 +171,14 @@ class Firewall:
                 q = self.store.quarantine(eco.value, name, version, [f.to_dict() for f in findings], score)
                 decision.findings.append(Finding("quarantine", "info", Verdict.QUARANTINE,
                                                  f"held for review as quarantine entry #{q['id']}", {"quarantine_id": q["id"]}))
+
+        # 8b. admin quarantine (guide 5.8, e.g. the kill switch): wins over approvals and allowlists
+        if hold := self.store.active_hold(eco.value, name, version):
+            if decision.verdict != Verdict.BLOCK:
+                decision.verdict, decision.overridden_by = Verdict.QUARANTINE, None
+            decision.findings.append(Finding("admin-quarantine", "high", Verdict.QUARANTINE,
+                                             f"quarantined by {hold['created_by']}: {hold['reason']}",
+                                             {"hold_id": hold["id"]}))
 
         # 9. kill switch: only internal packages and explicitly approved versions still flow
         ks = self.killswitch()

@@ -210,7 +210,7 @@ def test_runtime_deny_and_killswitch_via_api(make_client, registry):
     assert "1.1.0" not in c.get("/npm/tinyjs").json()["versions"]
     c.post("/api/killswitch", json={"enabled": True, "reason": "drill"}, headers=ADMIN)
     assert c.get("/npm/tinyjs").status_code == 403
-    assert c.get("/api/health").json()["killswitch"]["enabled"] is True
+    assert c.get("/health").json()["killswitch"]["enabled"] is True
     events = c.get("/api/events").json()
     assert any(e["type"] == "package_decision" and e["payload"]["payload"]["rule"] == "runtime-deny" for e in events)
     assert any(e["type"] == "firewall_state" and e["payload"]["payload"]["killswitch"]["enabled"] for e in events)

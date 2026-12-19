@@ -54,6 +54,8 @@ def create_app(policy: Policy | None = None, transport: httpx.AsyncBaseTransport
     app = FastAPI(title="depfw - dependency firewall", version="0.1.0", lifespan=lifespan)
     app.state.fw = fw
     app.state.cache = proxy.ArtifactCache(policy.data_dir / "cache")
+    app.include_router(api.health_router)
+    app.include_router(api.admin_router)
     app.include_router(api.router)
     app.include_router(proxy.router)
     return app
