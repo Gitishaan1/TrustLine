@@ -7,7 +7,7 @@
 #  - runs as an unprivileged user; application code is root-owned and read-only for that user
 #
 # Build through an existing firewall (recommended once one is running):
-#   docker build --build-arg PIP_INDEX_URL=http://depfw:8080/pypi/simple/ -t depfw:0.1.0 .
+#   docker build --build-arg PIP_INDEX_URL=http://depfw:8101/simple/ -t depfw:0.2.0 .
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -31,11 +31,12 @@ RUN useradd --system --uid 10001 --no-create-home --home-dir /app depfw \
  && chown depfw /app/data /app/internal-registry
 
 USER 10001
-EXPOSE 8080
+# guide 5.3: 8100 admin API, 8101 PyPI, 8102 npm, 8103 Go
+EXPOSE 8100 8101 8102 8103
 VOLUME ["/app/data", "/app/internal-registry"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=4).status == 200 else 1)"]
+  CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=4).status == 200 else 1)"]
 
 ENTRYPOINT ["python", "-m", "depfw.cli"]
-CMD ["serve", "--host", "0.0.0.0", "--port", "8080", "--policy", "/app/policy/policy.yaml"]
+CMD ["serve", "--host", "0.0.0.0", "--policy", "/app/policy/policy.yaml"]

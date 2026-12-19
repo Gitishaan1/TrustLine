@@ -1,23 +1,32 @@
-# Standalone run of the dependency firewall. Workstream 4 can copy this service into the lab's
-# main compose file / `make up`.
+# Dependency firewall (workstream 2). Started by `make up-ws2`, stopped by `make down-ws2`;
+# workstream 4's root Makefile includes those targets so `make up` starts it with the lab.
 #
-#   echo "DEPFW_ADMIN_TOKEN=$(python -c 'import secrets;print(secrets.token_urlsafe(32))')" > .env
-#   docker compose up -d --build
-#   curl http://127.0.0.1:8080/api/health
+# Guide 5.3: service name `depfw` on the Docker network `trustline-lab`.
+#   8100 admin API   8101 PyPI proxy   8102 npm proxy   8103 Go proxy
+# Other lab services reach it as http://depfw:8100 ... http://depfw:8103.
+# The host ports are bound to 127.0.0.1 only, for testing from your laptop.
+#
+# Configuration comes from .env (copy .env.example; never commit .env).
 services:
   depfw:
     build: .
-    image: depfw:0.1.0
+    image: depfw:0.2.0
+    container_name: depfw
     ports:
-      - "127.0.0.1:8080:8080"          # lab services should reach it as http://depfw:8080 on the internal network
+      - "127.0.0.1:8100:8100"
+      - "127.0.0.1:8101:8101"
+      - "127.0.0.1:8102:8102"
+      - "127.0.0.1:8103:8103"
     environment:
-      DEPFW_ADMIN_TOKEN: ${DEPFW_ADMIN_TOKEN:?set DEPFW_ADMIN_TOKEN in .env}
-      DEPFW_WEBHOOK_URL: ${DEPFW_WEBHOOK_URL:-}
-      DEPFW_PUBLIC_URL: ${DEPFW_PUBLIC_URL:-}
+      DEPFW_ADMIN_TOKEN: ${DEPFW_ADMIN_TOKEN:?set DEPFW_ADMIN_TOKEN in .env (see .env.example)}
+      TRUSTLINE_API_URL: ${TRUSTLINE_API_URL:-http://control-plane:8000}
+      TRUSTLINE_API_TOKEN: ${TRUSTLINE_API_TOKEN:-}
+      DEPFW_URL: ${DEPFW_URL:-http://depfw}
     volumes:
       - depfw-data:/app/data                      # sqlite, events.jsonl, artifact cache (keep: holds approvals)
       - ./internal-registry:/app/internal-registry:ro   # CI publishes internal packages here
       - ./policy:/app/policy:ro                   # policy is reviewed in git, read-only at runtime
+    networks: [trustline-lab]
     read_only: true
     tmpfs:
       - /tmp
@@ -25,6 +34,10 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+
+networks:
+  trustline-lab:
+    external: true       # created by `make up-ws2` (or workstream 4's `make up`) if missing
 
 volumes:
   depfw-data:

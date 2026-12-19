@@ -1,8 +1,10 @@
 """Registry proxy endpoints: what pip, npm and go talk to.
 
-    pip   --index-url http://firewall:8080/pypi/simple/
-    npm   registry=http://firewall:8080/npm/
-    go    GOPROXY=http://firewall:8080/go
+Each ecosystem has its own port in the lab (guide 5.3):
+    pip   --index-url http://depfw:8101/simple/
+    npm   registry=http://depfw:8102/
+    go    GOPROXY=http://depfw:8103
+In single-port development mode the same routers sit under /pypi, /npm and /go.
 
 Two places enforce policy:
   * index/metadata responses: refused versions are simply removed, so resolvers
@@ -18,7 +20,6 @@ import base64
 import hashlib
 import html
 import json
-import os
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
@@ -32,15 +33,20 @@ from .models import Decision, Ecosystem, Finding, Verdict
 from .upstream import UpstreamError, go_unescape
 from .versions import newest
 
-router = APIRouter()
+pypi_router = APIRouter()
+npm_router = APIRouter()
+go_router = APIRouter()
 
 
 def fw(request: Request) -> Firewall:
     return request.app.state.fw
 
 
-def base_url(request: Request) -> str:
-    return os.environ.get("DEPFW_PUBLIC_URL") or str(request.base_url).rstrip("/")
+def link(request: Request, ecosystem: str, path: str) -> str:
+    """Absolute URL back to this proxy (download links in index pages). The host is the one
+    the client used, so http://depfw:8101 inside the lab and localhost on a laptop both work."""
+    prefix = getattr(request.app.state, "link_prefixes", {}).get(ecosystem, "")
+    return str(request.base_url).rstrip("/") + prefix + path
 
 
 def refusal(d: Decision, status: int = 403) -> JSONResponse:
@@ -129,19 +135,19 @@ async def serve_artifact(request: Request, eco: Ecosystem, name: str, version: s
 
 
 # =============================================================================== PyPI
-@router.get("/pypi/simple/", response_class=HTMLResponse)
+@pypi_router.get("/simple/", response_class=HTMLResponse)
 async def pypi_root(request: Request):
     names = fw(request).internal.names(Ecosystem.PYPI)
     links = "".join(f'<a href="{html.escape(n)}/">{html.escape(n)}</a><br/>\n' for n in sorted(names))
     return f"<!DOCTYPE html><html><body>\n{links}</body></html>"
 
 
-@router.get("/pypi/simple/{project}/")
+@pypi_router.get("/simple/{project}/")
 async def pypi_index(project: str, request: Request):
     f = fw(request)
     name = normalize_name(Ecosystem.PYPI, project)
     if name != project:
-        return Response(status_code=301, headers={"Location": f"{base_url(request)}/pypi/simple/{name}/"})
+        return Response(status_code=301, headers={"Location": link(request, "pypi", f"/simple/{name}/")})
     try:
         if f.policy.is_internal(Ecosystem.PYPI, name):
             meta, files = f.internal.pypi(name)
@@ -158,7 +164,6 @@ async def pypi_index(project: str, request: Request):
     if not allowed:
         return refusal(decisions[newest(Ecosystem.PYPI, decisions) or next(iter(decisions))])
 
-    base = base_url(request)
     lines = [
         "<!DOCTYPE html><html><head>",
         '<meta name="pypi:repository-version" content="1.0">',
@@ -170,7 +175,7 @@ async def pypi_index(project: str, request: Request):
         if file["version"] not in allowed or not file.get("sha256"):
             continue  # files without a published hash cannot be verified, so are not offered
         rows.append(("pypi", name, file["version"], file["filename"], file["url"], file["sha256"], None))
-        href = f'{base}/pypi/files/{file["sha256"]}/{file["filename"]}#sha256={file["sha256"]}'
+        href = link(request, "pypi", f'/files/{file["sha256"]}/{file["filename"]}#sha256={file["sha256"]}')
         attrs = ""
         if file.get("requires_python"):
             attrs += f' data-requires-python="{html.escape(file["requires_python"])}"'
@@ -182,7 +187,7 @@ async def pypi_index(project: str, request: Request):
     return HTMLResponse("\n".join(lines))
 
 
-@router.get("/pypi/files/{sha256}/{filename}")
+@pypi_router.get("/files/{sha256}/{filename}")
 async def pypi_file(sha256: str, filename: str, request: Request):
     art = fw(request).store.get_artifact_by_sha("pypi", sha256, filename)
     if not art:
@@ -192,7 +197,7 @@ async def pypi_file(sha256: str, filename: str, request: Request):
 
 
 # =============================================================================== npm
-@router.post("/npm/-/npm/v1/security/{rest:path}")
+@npm_router.post("/-/npm/v1/security/{rest:path}")
 async def npm_audit(rest: str, request: Request):
     """`npm audit` endpoints are forwarded so audit keeps working through the firewall."""
     try:
@@ -203,7 +208,7 @@ async def npm_audit(rest: str, request: Request):
     return Response(content=r.content, status_code=r.status_code, media_type=r.headers.get("content-type"))
 
 
-@router.get("/npm/{path:path}")
+@npm_router.get("/{path:path}")
 async def npm_get(path: str, request: Request):
     if "/-/" in path:
         name, _, filename = path.partition("/-/")
@@ -229,7 +234,6 @@ async def npm_packument(name: str, request: Request):
         return refusal(decisions[newest(Ecosystem.NPM, decisions) or next(iter(decisions))])
 
     doc = json.loads(json.dumps(doc))   # deep copy; the cached upstream doc must stay intact
-    base = base_url(request)
     versions, rows = {}, []
     for v, vd in (doc.get("versions") or {}).items():
         if v not in allowed:
@@ -243,7 +247,7 @@ async def npm_packument(name: str, request: Request):
         if not integrity and dist.get("shasum"):   # very old packages only publish a sha1
             integrity = "sha1-" + base64.b64encode(bytes.fromhex(dist["shasum"])).decode()
         rows.append(("npm", name, v, tarball_name, upstream_url, None, integrity))
-        dist["tarball"] = f"{base}/npm/{name}/-/{tarball_name}"
+        dist["tarball"] = link(request, "npm", f"/{name}/-/{tarball_name}")
         versions[v] = vd
     f.store.put_artifacts(rows)
     doc["versions"] = versions
@@ -268,7 +272,7 @@ async def npm_tarball(name: str, filename: str, request: Request):
 
 
 # =============================================================================== Go
-@router.get("/go/{path:path}")
+@go_router.get("/{path:path}")
 async def go_get(path: str, request: Request):
     f = fw(request)
     if path.startswith("sumdb/"):
@@ -322,3 +326,13 @@ async def go_get(path: str, request: Request):
                         media_type="application/json" if ext == "info" else "text/plain")
     except UpstreamError as e:
         return upstream_failed(e)
+
+
+# =============================================================================== single-port mode
+# Everything on one app, each ecosystem under its prefix (tests and local development).
+# Must stay at the end of the file: include_router copies the routes defined above.
+PREFIXES = {"pypi": "/pypi", "npm": "/npm", "go": "/go"}
+router = APIRouter()
+router.include_router(pypi_router, prefix=PREFIXES["pypi"])
+router.include_router(npm_router, prefix=PREFIXES["npm"])
+router.include_router(go_router, prefix=PREFIXES["go"])

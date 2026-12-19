@@ -8,8 +8,8 @@ from depfw import lockfile
 from depfw.cli import main
 
 FIX = Path(__file__).resolve().parent.parent / "fixtures" / "lockfiles"
-INDEX = "http://depfw:8080/pypi/simple/"
-REGISTRY = "http://depfw:8080/npm/"
+INDEX = "http://depfw:8101/simple/"
+REGISTRY = "http://depfw:8102/"
 
 EXPECTED = {
     "nc01-py-unpinned": "PY-UNPINNED",
@@ -62,13 +62,13 @@ def test_policy_check_marks_refused_packages():
                 {"verdict": "quarantine", "message": "cooldown"}]})
         return httpx.Response(200, json={"verdict": "allow", "findings": []})
     res = check("ok-python")
-    lockfile.check_policy(res, "http://depfw:8080", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    lockfile.check_policy(res, "http://depfw:8100", client=httpx.Client(transport=httpx.MockTransport(handler)))
     assert [f.rule for f in res.findings] == ["POLICY-QUARANTINE"]
 
 
 def test_policy_check_fails_closed_when_firewall_down():
     res = check("ok-python")
-    lockfile.check_policy(res, "http://depfw:8080",
+    lockfile.check_policy(res, "http://depfw:8100",
                           client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))))
     assert res.failed() and all(f.rule == "POLICY-UNAVAILABLE" for f in res.findings)
 
