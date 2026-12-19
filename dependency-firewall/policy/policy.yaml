@@ -1,0 +1,69 @@
+# depfw policy. Every key is optional; defaults are shown.
+# Changes need a restart (the policy is version-controlled and reviewed like code).
+
+# enforce: refuse anything not ALLOWed.
+# monitor: serve everything but record what WOULD have been refused
+#          (used for the baseline run in the baseline-vs-hardened comparison).
+mode: enforce
+
+upstreams:
+  pypi_simple: https://pypi.org/simple
+  pypi_json: https://pypi.org/pypi
+  npm: https://registry.npmjs.org
+  go: https://proxy.golang.org
+  osv: https://api.osv.dev/v1/query
+
+data_dir: data                     # sqlite db, events.jsonl, artifact cache
+
+# Names in these namespaces are ONLY served from the internal registry
+# (dependency-confusion defence). Matching is by prefix after name normalisation.
+internal:
+  registry_dir: internal-registry
+  pypi_prefixes: ["vulnmart-"]
+  npm_scopes: ["@vulnmart/", "vulnmart-"]
+  go_prefixes: ["github.com/vulnmart/", "vulnmart.internal/"]
+
+cooldown:
+  days: 7                          # a version must be public this long before we serve it
+  per_ecosystem:
+    go: 3
+  unknown_publish_time: quarantine # or: allow
+
+typosquat:
+  enabled: true
+  action: quarantine               # what to do on a high-confidence match: quarantine | block
+
+trust:                             # R7 score thresholds (0-100)
+  quarantine_below: 50
+  block_below: 20
+
+capability_diff:                   # R1
+  enabled: true
+  # a NEW version that ADDS one of these (vs the previous version) is quarantined
+  quarantine_on: [install_hook, startup_hook, credential_access, obfuscation, native_binary]
+
+osv:
+  enabled: true                    # known vulns lower the trust score; OSV "MAL-" advisories block
+
+events:
+  webhook_url: null                # control plane endpoint; or set DEPFW_WEBHOOK_URL
+
+# Hard blocks. Approvals cannot override these.
+deny:
+  - {ecosystem: npm, name: event-stream, versions: ["3.3.6"], reason: "2018 flatmap-stream backdoor"}
+  - {ecosystem: npm, name: flatmap-stream, reason: "malicious package"}
+  - {ecosystem: npm, name: ua-parser-js, versions: ["0.7.29", "0.8.0", "1.0.0"], reason: "2021 hijack: cryptominer/stealer"}
+  - {ecosystem: npm, name: coa, versions: ["2.0.3", "2.0.4", "2.1.1", "2.1.3", "3.0.1", "3.1.3"], reason: "2021 hijack"}
+  - {ecosystem: npm, name: rc, versions: ["1.2.9", "1.3.9", "2.3.9"], reason: "2021 hijack"}
+  - {ecosystem: npm, name: node-ipc, versions: ["10.1.1", "10.1.2", "10.1.3"], reason: "2022 protestware (file wiper)"}
+  - {ecosystem: pypi, name: ctx, reason: "2022 hijack: exfiltrated environment variables"}
+  - {ecosystem: pypi, name: torchtriton, reason: "2022 dependency-confusion attack on PyTorch nightly"}
+
+# Pre-vetted packages.
+#  versions: ["*"]       -> name is trusted: skips typosquat + trust-score thresholds,
+#                           but cooldown and capability diff STILL apply to new versions
+#  versions: ["1.2.3"]   -> that exact version is approved (like a human approval)
+allow:
+  - {ecosystem: pypi, name: pip, versions: ["*"]}
+  - {ecosystem: pypi, name: setuptools, versions: ["*"]}
+  - {ecosystem: pypi, name: wheel, versions: ["*"]}

@@ -1,0 +1,2 @@
+--extra-index-url https://pypi.org/simple
+vulnmart-utils==1.0.0 --hash=sha256:9a3cb1a1a8e1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
