@@ -351,4 +351,4 @@ dependency-firewall/
 |---|---|---|
 | Arpit Yadav ([@arpityadav3480-commits](https://github.com/arpityadav3480-commits)) | 2 – Dependency firewall & package security | Proxy, policy engine, quarantine/approval, typosquat, dependency confusion, cooldown, lockfile gate, R1, R7, tests |
 
-Third-party libraries: FastAPI, Uvicorn, HTTPX, PyYAML, packaging, pytest (all MIT/BSD/Apache-2.0).
+Third-party libraries: FastAPI, Uvicorn, HTTPX, PyYAML, packaging, pytest, httpx2 (tests only) (all MIT/BSD/Apache-2.0).
