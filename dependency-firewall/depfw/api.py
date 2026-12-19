@@ -114,7 +114,9 @@ def _decide(request: Request, qid: int, status: str, user: str, note: str):
     if q["status"] != "pending":
         raise HTTPException(409, f"entry already {q['status']} by {q['decided_by']}")
     q = f.store.decide(qid, status, user, note)
-    f.events.emit(f"package.{status}", "info", {"quarantine": q, "by": user})
+    f.events.manual_decision(Ecosystem(q["ecosystem"]), q["name"], q["version"],
+                             "allow" if status == "approved" else "block",
+                             "manual-approval" if status == "approved" else "manual-rejection", note, user)
     return q
 
 
@@ -135,7 +137,7 @@ async def pre_approve(body: ApproveBody, request: Request, user: str = Depends(r
     q = f.store.quarantine(body.ecosystem.value, body.name, body.version, [{"check": "manual", "message": body.note}], None)
     if q["status"] == "pending":
         q = f.store.decide(q["id"], "approved", user, body.note)
-    f.events.emit("package.approved", "info", {"quarantine": q, "by": user})
+    f.events.manual_decision(body.ecosystem, body.name, body.version, "allow", "manual-approval", body.note, user)
     return q
 
 
@@ -152,16 +154,19 @@ async def add_deny(body: DenyBody, request: Request, user: str = Depends(require
     from .config import normalize_name
     rid = f.store.add_runtime_deny(body.ecosystem.value, normalize_name(body.ecosystem, body.name),
                                    body.version, body.reason, user)
-    f.events.emit("package.denied", "high", {"ecosystem": body.ecosystem.value, "name": body.name,
-                                             "version": body.version, "reason": body.reason, "by": user, "deny_id": rid})
+    f.events.manual_decision(body.ecosystem, body.name, body.version, "block", "runtime-deny", body.reason, user)
     return {"id": rid}
 
 
 @router.delete("/deny/{rid}")
 async def remove_deny(rid: int, request: Request, user: str = Depends(require_admin)):
     f = fw(request)
+    entry = next((d for d in f.store.list_runtime_deny() if d["id"] == rid), None)
+    if entry is None:
+        raise HTTPException(404, "no such deny entry")
     f.store.remove_runtime_deny(rid)
-    f.events.emit("package.undenied", "info", {"deny_id": rid, "by": user})
+    f.events.manual_decision(Ecosystem(entry["ecosystem"]), entry["name"], entry["version"], "allow",
+                             "runtime-deny-removed", f"deny #{rid} removed; normal policy checks apply again", user)
     return {"removed": rid}
 
 
@@ -171,7 +176,8 @@ async def killswitch(body: KillSwitchBody, request: Request, user: str = Depends
     f = fw(request)
     state = {"enabled": body.enabled, "reason": body.reason, "by": user}
     f.store.set_setting("killswitch", state)
-    f.events.emit("killswitch." + ("enabled" if body.enabled else "disabled"), "critical" if body.enabled else "info", state)
+    # firewall-wide state, not about one package: kept in our own log only
+    f.events.emit("firewall_state", "depfw", {"killswitch": state}, subject_type="service")
     return state
 
 
@@ -192,6 +198,15 @@ async def capdiff(body: CapDiffBody, request: Request):
 @router.get("/events")
 async def events(request: Request, since: int = 0, limit: int = 500):
     return fw(request).store.events_since(since, min(limit, 5000))
+
+
+@router.get("/events/{event_id}")
+async def event_by_id(event_id: str, request: Request):
+    """Target of a finding's evidence_ref: the stored event including its raw evidence."""
+    e = fw(request).store.get_event(event_id)
+    if not e:
+        raise HTTPException(404, "no such event")
+    return e
 
 
 @router.get("/stats")

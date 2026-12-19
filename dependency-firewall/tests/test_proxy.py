@@ -44,7 +44,8 @@ def test_pypi_tampered_artifact_is_refused(make_client, registry):
     sha = hashlib.sha256(make_wheel("tinylib", "1.1.0")).hexdigest()
     r = c.get(f"/pypi/files/{sha}/tinylib-1.1.0-py3-none-any.whl")
     assert r.status_code == 403
-    assert any(e["type"] == "alert.integrity_mismatch" for e in c.get("/api/events").json())
+    assert any(e["type"] == "finding" and e["payload"]["_local"]["check"] == "integrity"
+               for e in c.get("/api/events").json())
 
 
 def test_pypi_unknown_artifact_is_404_not_fetched(make_client, registry):
@@ -210,8 +211,9 @@ def test_runtime_deny_and_killswitch_via_api(make_client, registry):
     c.post("/api/killswitch", json={"enabled": True, "reason": "drill"}, headers=ADMIN)
     assert c.get("/npm/tinyjs").status_code == 403
     assert c.get("/api/health").json()["killswitch"]["enabled"] is True
-    types = [e["type"] for e in c.get("/api/events").json()]
-    assert "package.denied" in types and "killswitch.enabled" in types
+    events = c.get("/api/events").json()
+    assert any(e["type"] == "package_decision" and e["payload"]["payload"]["rule"] == "runtime-deny" for e in events)
+    assert any(e["type"] == "firewall_state" and e["payload"]["payload"]["killswitch"]["enabled"] for e in events)
 
 
 def test_evaluate_and_score_endpoints(make_client, registry):

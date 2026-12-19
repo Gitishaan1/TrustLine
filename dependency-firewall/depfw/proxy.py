@@ -98,10 +98,10 @@ def verify_integrity(data: bytes, sha256: str | None = None, integrity: str | No
 def integrity_failure(f: Firewall, eco: Ecosystem, name: str, version: str, filename: str) -> JSONResponse:
     finding = Finding("integrity", "critical", Verdict.BLOCK,
                       f"{filename} does not match the hash published in the registry metadata (tampered?)")
-    f.events.emit("alert.integrity_mismatch", "critical",
-                  {"ecosystem": eco.value, "name": name, "version": version, "filename": filename,
-                   "finding": finding.to_dict()})
-    return refusal(Decision(eco, name, version, Verdict.BLOCK, [finding]))
+    decision = Decision(eco, name, version, Verdict.BLOCK, [finding])
+    f.events.finding(finding, eco, name, version)
+    f.events.decision(decision, enforced=True, dedupe=False)
+    return refusal(decision)
 
 
 async def serve_artifact(request: Request, eco: Ecosystem, name: str, version: str, filename: str,

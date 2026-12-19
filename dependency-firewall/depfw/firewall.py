@@ -17,19 +17,22 @@ from __future__ import annotations
 
 import logging
 
-from . import capabilities, trust
+from . import capabilities, contract, trust
 from .checks import confusion, cooldown, typosquat
 from .config import Policy, normalize_name
 from .db import Store
 from .events import EventBus
 from .internal import InternalRegistry
 from .models import Decision, Ecosystem, Finding, PackageMeta, Verdict, strictest
+from .purl import to_purl
 from .upstream import Upstream, UpstreamError
 from .versions import is_prerelease, newest, previous
 
 log = logging.getLogger("depfw.firewall")
 
 FIRST_SEEN_RISKY = {"install_hook", "startup_hook", "credential_access", "obfuscation"}
+# Findings about one specific version; the others (typosquat, confusion) are about the name.
+PER_VERSION_CHECKS = {"known-malicious", "integrity", "capability-diff", "archive"}
 
 
 class Firewall:
@@ -179,21 +182,15 @@ class Firewall:
         return decision
 
     def _emit(self, d: Decision, record: bool):
+        """Suspicious results become `finding` events; every recorded decision (allow too)
+        becomes a `package_decision` event (guide 5.6). Repeats are suppressed."""
         for f in d.findings:
-            if f.check == "typosquat":
-                self.events.emit("alert.typosquat", f.severity, {**_ref(d), "finding": f.to_dict()},
-                                 dedupe_key=(d.ecosystem, d.name))
-            elif f.check == "dependency-confusion" and f.severity == "critical":
-                self.events.emit("alert.dependency_confusion", "critical", {**_ref(d), "finding": f.to_dict()},
-                                 dedupe_key=(d.ecosystem, d.name, f.verdict))
-            elif f.check == "known-malicious":
-                self.events.emit("alert.known_malicious", "critical", {**_ref(d), "finding": f.to_dict()},
-                                 dedupe_key=(d.ecosystem, d.name, d.version))
-        if record and d.verdict != Verdict.ALLOW:
-            sev = max((f.severity for f in d.findings), key=_sev_rank, default="medium")
-            self.events.emit(f"package.{'blocked' if d.verdict == Verdict.BLOCK else 'quarantined'}", sev,
-                             {**d.to_dict(), "enforced": self.policy.mode == "enforce"},
-                             dedupe_key=(d.ecosystem, d.name, d.version, d.verdict))
+            if contract.is_reported(f):
+                version = d.version if f.check in PER_VERSION_CHECKS else "*"
+                self.events.finding(f, d.ecosystem, d.name, version,
+                                    dedupe_key=(d.ecosystem, d.name, version, f.check, f.verdict))
+        if record:
+            self.events.decision(d, enforced=self.policy.mode == "enforce")
 
     # ------------------------------------------------------------------ index filtering
     async def visible_versions(self, eco: Ecosystem, name: str, meta: PackageMeta) -> tuple[list[str], dict]:
@@ -226,8 +223,9 @@ class Firewall:
         base_version, base_report = await self.baseline(eco, name, version, filename, meta)
         d = capabilities.diff(base_report, report)
         d["baseline_version"] = base_version
-        self.events.emit("capability.diff", "info", {"ecosystem": eco.value, "name": name, "version": version,
-                                                     "filename": filename, "diff": d},
+        # R1 research data: kept in our own log only (not a control-plane event type)
+        self.events.emit("capability_diff", to_purl(eco, name, version),
+                         {"ecosystem": eco.value, "name": name, "version": version, "filename": filename, "diff": d},
                          dedupe_key=(eco, name, version, filename))
         if base_report is not None:
             risky = [c for c in d["added"] if c in self.policy.capdiff_quarantine_on]
@@ -304,9 +302,3 @@ class Firewall:
         return d
 
 
-def _ref(d: Decision) -> dict:
-    return {"ecosystem": d.ecosystem.value, "name": d.name, "version": d.version}
-
-
-def _sev_rank(s: str) -> int:
-    return ["info", "low", "medium", "high", "critical"].index(s) if s in ("info", "low", "medium", "high", "critical") else 0

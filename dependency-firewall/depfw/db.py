@@ -184,6 +184,13 @@ class Store:
             r["payload"] = json.loads(r["payload"])
         return rows
 
+    def get_event(self, event_id: str) -> dict | None:
+        """Look up one event by its envelope event_id (UUID)."""
+        row = self._one("SELECT * FROM events WHERE json_extract(payload, '$.event_id') = ?", (event_id,))
+        if row:
+            row["payload"] = json.loads(row["payload"])
+        return row
+
     # ---- settings (kill switch) ---------------------------------------------------------
     def get_setting(self, key, default=None):
         row = self._one("SELECT value FROM settings WHERE key=?", (key,))

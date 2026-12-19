@@ -20,6 +20,18 @@ DEFAULT_UPSTREAMS = {
 }
 
 
+# Ports from guide section 5.3 (service name `depfw` on the trustline-lab network).
+ADMIN_PORT, PYPI_PORT, NPM_PORT, GO_PORT = 8100, 8101, 8102, 8103
+
+
+def service_url(port: int, default_base: str = "http://depfw") -> str:
+    """URL of one depfw port, from the shared variable DEPFW_URL (guide 5.9, default
+    http://depfw). DEPFW_URL has no port, so ours is added; an explicit port is kept."""
+    from urllib.parse import urlparse
+    base = (os.environ.get("DEPFW_URL") or default_base).rstrip("/")
+    return base if urlparse(base).port else f"{base}:{port}"
+
+
 def normalize_name(ecosystem: Ecosystem, name: str) -> str:
     """Canonical package name, so 'Foo_Bar' and 'foo-bar' are the same PyPI project."""
     if ecosystem == Ecosystem.PYPI:
@@ -67,7 +79,6 @@ class Policy:
     capdiff_enabled: bool = True
     capdiff_quarantine_on: list[str] = field(default_factory=list)
     osv_enabled: bool = False
-    webhook_url: str | None = None
     metadata_ttl_seconds: int = 300
     max_artifact_bytes: int = 200 * 1024 * 1024
 
@@ -144,6 +155,5 @@ def policy_from_dict(raw: dict, base_dir: Path = Path(".")) -> Policy:
     )
 
     p.osv_enabled = (raw.get("osv") or {}).get("enabled", False)
-    p.webhook_url = os.environ.get("DEPFW_WEBHOOK_URL") or (raw.get("events") or {}).get("webhook_url")
     p.metadata_ttl_seconds = raw.get("metadata_ttl_seconds", p.metadata_ttl_seconds)
     return p

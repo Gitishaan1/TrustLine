@@ -45,8 +45,8 @@ capability_diff:                   # R1
 osv:
   enabled: true                    # known vulns lower the trust score; OSV "MAL-" advisories block
 
-events:
-  webhook_url: null                # control plane endpoint; or set DEPFW_WEBHOOK_URL
+# Events go to the control plane at $TRUSTLINE_API_URL (default http://control-plane:8000)
+# when $TRUSTLINE_API_TOKEN is set; see docs/ws2/INTERFACE.md.
 
 # Hard blocks. Approvals cannot override these.
 deny:
