@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "event_id": "8743e837-ad41-41a1-8434-baf176c4fe0a",
+  "event_type": "package_decision",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:npm/tinyjs@1.2.0"
+  },
+  "payload": {
+    "purl": "pkg:npm/tinyjs@1.2.0",
+    "ecosystem": "npm",
+    "name": "tinyjs",
+    "version": "1.2.0",
+    "decision": "quarantine",
+    "rule": "admin-quarantine",
+    "reason": "R9 kill switch: compromise event IR-12",
+    "rules_fired": [],
+    "severity": "high",
+    "trust_score": null,
+    "overridden_by": null,
+    "quarantine_id": null,
+    "enforced": true,
+    "actor": "ws6-killswitch",
+    "findings": []
+  }
+}

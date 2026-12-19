@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "event_id": "7c0d4d7c-f407-40e6-bb84-b0546c714bd0",
+  "event_type": "package_decision",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:npm/tinyjs@2.0.0"
+  },
+  "payload": {
+    "purl": "pkg:npm/tinyjs@2.0.0",
+    "ecosystem": "npm",
+    "name": "tinyjs",
+    "version": "2.0.0",
+    "decision": "quarantine",
+    "rule": "cooldown",
+    "reason": "version 2.0.0 was published 24.0h ago; cooldown is 7 days (available 2026-12-25T07:03+00:00)",
+    "rules_fired": [
+      "cooldown"
+    ],
+    "severity": "medium",
+    "trust_score": 95,
+    "overridden_by": null,
+    "quarantine_id": 1,
+    "enforced": true,
+    "actor": "depfw",
+    "findings": [
+      {
+        "check": "cooldown",
+        "severity": "medium",
+        "verdict": "quarantine",
+        "message": "version 2.0.0 was published 24.0h ago; cooldown is 7 days (available 2026-12-25T07:03+00:00)",
+        "evidence": {
+          "published": "2026-12-18T07:03:00.056208+00:00",
+          "available_at": "2026-12-25T07:03:00.056208+00:00",
+          "cooldown_days": 7
+        }
+      },
+      {
+        "check": "quarantine",
+        "severity": "info",
+        "verdict": "quarantine",
+        "message": "held for review as quarantine entry #1",
+        "evidence": {
+          "quarantine_id": 1
+        }
+      }
+    ]
+  }
+}

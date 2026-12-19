@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "event_id": "37c3b354-4dfd-46d6-8c71-ed92e3722b62",
+  "event_type": "package_decision",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:npm/tinyjs@1.2.0"
+  },
+  "payload": {
+    "purl": "pkg:npm/tinyjs@1.2.0",
+    "ecosystem": "npm",
+    "name": "tinyjs",
+    "version": "1.2.0",
+    "decision": "allow",
+    "rule": null,
+    "reason": "all checks passed",
+    "rules_fired": [],
+    "severity": "info",
+    "trust_score": 95,
+    "overridden_by": null,
+    "quarantine_id": null,
+    "enforced": true,
+    "actor": "depfw",
+    "findings": []
+  }
+}

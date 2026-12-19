@@ -1,0 +1,17 @@
+{
+  "status": "released",
+  "purl": "pkg:npm/tinyjs@1.2.0",
+  "released": [
+    {
+      "id": 1,
+      "ecosystem": "npm",
+      "name": "tinyjs",
+      "version": "1.2.0",
+      "reason": "R9 kill switch: compromise event IR-12",
+      "created_by": "ws6-killswitch",
+      "created_at": "2026-12-19T07:03:00+00:00",
+      "released_by": null,
+      "released_at": null
+    }
+  ]
+}
