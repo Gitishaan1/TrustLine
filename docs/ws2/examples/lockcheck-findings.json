@@ -1,0 +1,24 @@
+[
+  {
+    "schema_version": "1.0",
+    "id": "c3e846c2-843c-4c98-92de-c4c36572e1a0",
+    "source": "depfw",
+    "workstream": 2,
+    "type": "policy-violation",
+    "severity": "critical",
+    "title": "Lockfile rule PY-EXTRA-INDEX",
+    "description": "--extra-index-url lets pip pick the highest version from ANY index (dependency confusion)",
+    "component": null,
+    "artifact": null,
+    "repo": "group05/trustline",
+    "commit": "abc1234",
+    "location": {
+      "file": "d:/redkross/task 4/dependency-firewall/fixtures/lockfiles/nc03-py-extra-index/requirements.txt",
+      "line": 1
+    },
+    "cve": null,
+    "evidence_ref": "depfw lockcheck",
+    "detected_at": "2026-12-19T07:03:00Z",
+    "ground_truth_id": null
+  }
+]

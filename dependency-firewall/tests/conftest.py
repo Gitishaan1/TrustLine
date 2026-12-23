@@ -199,6 +199,20 @@ def base_policy(tmp_path, **overrides) -> dict:
     return raw
 
 
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch):
+    """Tests never talk to a real control plane and never read lab files."""
+    for var in ("TRUSTLINE_API_URL", "TRUSTLINE_API_TOKEN", "DEPFW_URL", "DEPFW_GROUND_TRUTH",
+                "DEPFW_INTERNAL_PACKAGES", "DEPFW_ADMIN_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+
+
+def findings_of(store, check: str) -> list[dict]:
+    """Stored `finding` events produced by one firewall check."""
+    return [e["payload"] for e in store.events_since(0, 100000)
+            if e["type"] == "finding" and e["payload"]["_local"]["check"] == check]
+
+
 @pytest.fixture
 def registry():
     return FakeRegistry()
@@ -217,7 +231,6 @@ def make_fw(tmp_path, registry):
 def make_client(tmp_path, registry, monkeypatch):
     """HTTP client against the full app, for proxy/API tests."""
     monkeypatch.setenv("DEPFW_ADMIN_TOKEN", "test-token")
-    monkeypatch.delenv("DEPFW_PUBLIC_URL", raising=False)
     clients = []
 
     def _make(**overrides):

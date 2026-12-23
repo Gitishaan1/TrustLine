@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "event_id": "bd86efa7-a417-4f8d-bab8-40b895d336b9",
+  "event_type": "finding",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:pypi/vulnmart-utils"
+  },
+  "payload": {
+    "schema_version": "1.0",
+    "id": "b2ef7b02-f202-4a34-827e-885162aaf516",
+    "source": "depfw",
+    "workstream": 2,
+    "type": "malicious-package",
+    "severity": "critical",
+    "title": "Dependency confusion attempt: vulnmart-utils",
+    "description": "Public registry has a package named 'vulnmart-utils' inside our internal namespace (public versions: 99.0.0). Public copy is ignored.",
+    "component": "pkg:pypi/vulnmart-utils",
+    "artifact": null,
+    "repo": null,
+    "commit": null,
+    "location": null,
+    "cve": null,
+    "evidence_ref": "http://depfw:8100/api/events/bd86efa7-a417-4f8d-bab8-40b895d336b9",
+    "detected_at": "2026-12-19T07:03:00Z",
+    "ground_truth_id": null
+  }
+}

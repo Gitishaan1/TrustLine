@@ -286,3 +286,13 @@ def to_sarif(res: LockResult) -> dict:
 
 def to_json(res: LockResult) -> dict:
     return {"files": res.files, "packages": len(res.packages), "findings": [asdict(f) for f in res.findings]}
+
+
+def to_findings(res: LockResult, repo: str | None = None, commit: str | None = None) -> list[dict]:
+    """Lockfile problems in the common finding format (guide 5.5), type policy-violation,
+    so the pipeline can forward them to the control plane without a normalizer."""
+    from .contract import finding_doc
+    return [finding_doc("policy-violation", f.severity, f"Lockfile rule {f.rule}", f.message,
+                        location={"file": Path(f.file).as_posix(), "line": max(1, f.line)},
+                        repo=repo, commit=commit, evidence_ref="depfw lockcheck")
+            for f in res.findings]

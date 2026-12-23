@@ -1,5 +1,5 @@
 """Policy engine decisions (Firewall.evaluate). Each test = one policy rule."""
-from conftest import run
+from conftest import findings_of, run
 
 from depfw.models import Ecosystem, Verdict
 
@@ -123,7 +123,7 @@ def test_typosquat_emits_alert_event(make_fw, registry):
     established_npm(registry, name="expresss")
     fw = make_fw()
     run(fw.evaluate(NPM, "expresss", "1.2.0"))
-    assert any(e["type"] == "alert.typosquat" for e in fw.store.events_since(0))
+    assert findings_of(fw.store, "typosquat")
 
 
 # ---- dependency confusion ----------------------------------------------------------------
@@ -132,7 +132,7 @@ def test_internal_name_missing_from_internal_registry_is_blocked(make_fw, regist
     fw = make_fw()
     d = run(fw.evaluate(PY, "vulnmart-utils", "99.0.0"))
     assert d.verdict == Verdict.BLOCK
-    assert any(e["type"] == "alert.dependency_confusion" for e in fw.store.events_since(0))
+    assert findings_of(fw.store, "dependency-confusion")
 
 
 def test_internal_package_served_and_public_shadow_alerted(make_fw, registry, tmp_path):
@@ -144,8 +144,8 @@ def test_internal_package_served_and_public_shadow_alerted(make_fw, registry, tm
     fw = make_fw()
     assert run(fw.evaluate(PY, "vulnmart-utils", "1.0.0")).verdict == Verdict.ALLOW
     assert run(fw.evaluate(PY, "vulnmart-utils", "99.0.0")).verdict == Verdict.BLOCK
-    alerts = [e for e in fw.store.events_since(0) if e["type"] == "alert.dependency_confusion"]
-    assert alerts and "99.0.0" in alerts[0]["payload"]["finding"]["evidence"]["public_versions"]
+    alerts = findings_of(fw.store, "dependency-confusion")
+    assert alerts and "99.0.0" in alerts[0]["_local"]["evidence"]["public_versions"]
 
 
 # ---- trust score / OSV ------------------------------------------------------------------

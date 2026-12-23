@@ -8,8 +8,8 @@ from depfw import lockfile
 from depfw.cli import main
 
 FIX = Path(__file__).resolve().parent.parent / "fixtures" / "lockfiles"
-INDEX = "http://depfw:8080/pypi/simple/"
-REGISTRY = "http://depfw:8080/npm/"
+INDEX = "http://depfw:8101/simple/"
+REGISTRY = "http://depfw:8102/"
 
 EXPECTED = {
     "nc01-py-unpinned": "PY-UNPINNED",
@@ -62,13 +62,13 @@ def test_policy_check_marks_refused_packages():
                 {"verdict": "quarantine", "message": "cooldown"}]})
         return httpx.Response(200, json={"verdict": "allow", "findings": []})
     res = check("ok-python")
-    lockfile.check_policy(res, "http://depfw:8080", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    lockfile.check_policy(res, "http://depfw:8100", client=httpx.Client(transport=httpx.MockTransport(handler)))
     assert [f.rule for f in res.findings] == ["POLICY-QUARANTINE"]
 
 
 def test_policy_check_fails_closed_when_firewall_down():
     res = check("ok-python")
-    lockfile.check_policy(res, "http://depfw:8080",
+    lockfile.check_policy(res, "http://depfw:8100",
                           client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))))
     assert res.failed() and all(f.rule == "POLICY-UNAVAILABLE" for f in res.findings)
 
@@ -84,3 +84,11 @@ def test_cli_exit_codes(capsys):
     assert main(["lockcheck", str(FIX / "ok-python"), "--index", INDEX]) == 0
     assert main(["lockcheck", str(FIX / "nc02-py-no-hash")]) == 1
     assert "RESULT: FAIL" in capsys.readouterr().out
+
+
+def test_findings_output_uses_common_format():
+    res = lockfile.check_path(FIX / "nc01-py-unpinned", allowed_index=INDEX)
+    docs = lockfile.to_findings(res, repo="group05/trustline", commit="abc123")
+    assert docs and all(d["type"] == "policy-violation" and d["workstream"] == 2 for d in docs)
+    assert docs[0]["location"]["file"].endswith("requirements.txt") and docs[0]["location"]["line"] >= 1
+    assert docs[0]["repo"] == "group05/trustline" and docs[0]["commit"] == "abc123"

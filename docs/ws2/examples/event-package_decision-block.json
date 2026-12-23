@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "event_id": "54d49cb8-c50c-48b2-84ae-d4cf9750280f",
+  "event_type": "package_decision",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:pypi/vulnmart-utils"
+  },
+  "payload": {
+    "purl": "pkg:pypi/vulnmart-utils",
+    "ecosystem": "pypi",
+    "name": "vulnmart-utils",
+    "version": null,
+    "decision": "block",
+    "rule": "dependency-confusion",
+    "reason": "'vulnmart-utils' is in an internal namespace but not in the internal registry; refusing to fall back to the public registry",
+    "rules_fired": [
+      "dependency-confusion"
+    ],
+    "severity": "critical",
+    "trust_score": null,
+    "overridden_by": null,
+    "quarantine_id": null,
+    "enforced": true,
+    "actor": "depfw",
+    "findings": [
+      {
+        "check": "dependency-confusion",
+        "severity": "critical",
+        "verdict": "allow",
+        "message": "Public registry has a package named 'vulnmart-utils' inside our internal namespace (public versions: 99.0.0). Public copy is ignored.",
+        "evidence": {
+          "public_versions": [
+            "99.0.0"
+          ],
+          "internal_versions": []
+        }
+      },
+      {
+        "check": "dependency-confusion",
+        "severity": "critical",
+        "verdict": "block",
+        "message": "'vulnmart-utils' is in an internal namespace but not in the internal registry; refusing to fall back to the public registry",
+        "evidence": {
+          "public_versions": [
+            "99.0.0"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "event_id": "613d8944-623a-4307-8a3a-6689586a3628",
+  "event_type": "finding",
+  "timestamp": "2026-12-19T07:03:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:npm/lodahs"
+  },
+  "payload": {
+    "schema_version": "1.0",
+    "id": "252661da-8d79-4f23-8654-4ed4219d795f",
+    "source": "depfw",
+    "workstream": 2,
+    "type": "malicious-package",
+    "severity": "high",
+    "title": "Possible typosquat package: lodahs",
+    "description": "'lodahs' looks like a typosquat of 'lodash' (edit-distance-1)",
+    "component": "pkg:npm/lodahs",
+    "artifact": null,
+    "repo": null,
+    "commit": null,
+    "location": null,
+    "cve": null,
+    "evidence_ref": "http://depfw:8100/api/events/613d8944-623a-4307-8a3a-6689586a3628",
+    "detected_at": "2026-12-19T07:03:00Z",
+    "ground_truth_id": null
+  }
+}

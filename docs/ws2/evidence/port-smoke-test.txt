@@ -1,0 +1,35 @@
+# depfw on the four contract ports, real sockets, 2026-12-19T07:09:29Z
+# command: DEPFW_ADMIN_TOKEN=<lab token> depfw serve --policy policy/policy.yaml
+
+$ curl http://127.0.0.1:8100/health
+{"status":"ok","service":"depfw","mode":"enforce","killswitch":{"enabled":false},"pending_quarantine":0,"admin_holds":0}
+
+$ curl -i http://127.0.0.1:8101/simple/   (PyPI port; index of internal packages)
+HTTP 200
+$ curl http://127.0.0.1:8101/health   (admin routes are not on proxy ports)
+HTTP 404
+$ curl http://127.0.0.1:8103/github.com/x/y   (Go port; not a module proxy path)
+HTTP 404
+
+$ curl -X POST http://127.0.0.1:8100/admin/quarantine -d {"purl":"pkg:npm/left-pad","reason":"smoke test"}
+{"status":"quarantined","purl":"pkg:npm/left-pad","hold":{"id":1,"ecosystem":"npm","name":"left-pad","version":"*","reason":"smoke test","created_by":"smoke-test","created_at":"2026-12-19T07:09:29+00:00","released_by":null,"released_at":null}}
+$ curl -X POST http://127.0.0.1:8100/admin/quarantine (no token)
+HTTP 401
+$ curl -X POST http://127.0.0.1:8100/admin/release -d {"purl":"pkg:npm/left-pad"}
+{"status":"released","purl":"pkg:npm/left-pad","released":[{"id":1,"ecosystem":"npm","name":"left-pad","version":"*","reason":"smoke test","created_by":"smoke-test","created_at":"2026-12-19T07:09:29+00:00","released_by":null,"released_at":null}]}
+
+# server log
+internal package list <temp-dir>\..\source-security\internal_packages.txt not found; using only the prefixes in policy.yaml
+depfw listening on 127.0.0.1: admin 8100, PyPI 8101, npm 8102, Go 8103
+INFO:     Started server process [14096]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:58400 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58401 - "GET /simple/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58402 - "GET /health HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58403 - "GET /github.com/x/y HTTP/1.1" 404 Not Found
+2026-12-19 12:39:29,752 INFO depfw.events: event package_decision pkg:npm/left-pad
+INFO:     127.0.0.1:58404 - "POST /admin/quarantine HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58405 - "POST /admin/quarantine HTTP/1.1" 401 Unauthorized
+2026-12-19 12:39:29,948 INFO depfw.events: event package_decision pkg:npm/left-pad
+INFO:     127.0.0.1:58406 - "POST /admin/release HTTP/1.1" 200 OK

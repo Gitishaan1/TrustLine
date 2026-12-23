@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fnmatch
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -11,6 +12,8 @@ import yaml
 
 from .models import Ecosystem
 
+log = logging.getLogger("depfw.config")
+
 DEFAULT_UPSTREAMS = {
     "pypi_simple": "https://pypi.org/simple",
     "pypi_json": "https://pypi.org/pypi",
@@ -18,6 +21,18 @@ DEFAULT_UPSTREAMS = {
     "go": "https://proxy.golang.org",
     "osv": "https://api.osv.dev/v1/query",
 }
+
+
+# Ports from guide section 5.3 (service name `depfw` on the trustline-lab network).
+ADMIN_PORT, PYPI_PORT, NPM_PORT, GO_PORT = 8100, 8101, 8102, 8103
+
+
+def service_url(port: int, default_base: str = "http://depfw") -> str:
+    """URL of one depfw port, from the shared variable DEPFW_URL (guide 5.9, default
+    http://depfw). DEPFW_URL has no port, so ours is added; an explicit port is kept."""
+    from urllib.parse import urlparse
+    base = (os.environ.get("DEPFW_URL") or default_base).rstrip("/")
+    return base if urlparse(base).port else f"{base}:{port}"
 
 
 def normalize_name(ecosystem: Ecosystem, name: str) -> str:
@@ -56,6 +71,7 @@ class Policy:
     data_dir: Path = Path("data")
     internal_registry_dir: Path = Path("internal-registry")
     internal_namespaces: dict = field(default_factory=dict)  # ecosystem -> [prefixes]
+    internal_names: dict = field(default_factory=dict)       # ecosystem -> {exact names} (WS1's list)
     cooldown_days: dict = field(default_factory=dict)         # ecosystem -> days
     cooldown_unknown_time: str = "quarantine"
     typosquat_enabled: bool = True
@@ -67,13 +83,14 @@ class Policy:
     capdiff_enabled: bool = True
     capdiff_quarantine_on: list[str] = field(default_factory=list)
     osv_enabled: bool = False
-    webhook_url: str | None = None
     metadata_ttl_seconds: int = 300
     max_artifact_bytes: int = 200 * 1024 * 1024
 
     # ---- helpers used by the checks -------------------------------------------------
     def is_internal(self, ecosystem: Ecosystem, name: str) -> bool:
         name = normalize_name(ecosystem, name)
+        if name in self.internal_names.get(ecosystem.value, ()):
+            return True
         for prefix in self.internal_namespaces.get(ecosystem.value, []):
             if name.startswith(normalize_name(ecosystem, prefix)):
                 return True
@@ -121,6 +138,10 @@ def policy_from_dict(raw: dict, base_dir: Path = Path(".")) -> Policy:
         "go": internal.get("go_prefixes", []),
     }
 
+    names_file = os.environ.get("DEPFW_INTERNAL_PACKAGES") or internal.get("names_file")
+    if names_file:
+        p.internal_names = load_internal_names(base_dir / names_file)   # absolute paths stay absolute
+
     cd = raw.get("cooldown") or {}
     p.cooldown_days = {"default": cd.get("days", 7), **(cd.get("per_ecosystem") or {})}
     p.cooldown_unknown_time = cd.get("unknown_publish_time", "quarantine")
@@ -144,6 +165,36 @@ def policy_from_dict(raw: dict, base_dir: Path = Path(".")) -> Policy:
     )
 
     p.osv_enabled = (raw.get("osv") or {}).get("enabled", False)
-    p.webhook_url = os.environ.get("DEPFW_WEBHOOK_URL") or (raw.get("events") or {}).get("webhook_url")
     p.metadata_ttl_seconds = raw.get("metadata_ttl_seconds", p.metadata_ttl_seconds)
     return p
+
+
+def load_internal_names(path: Path) -> dict[str, set[str]]:
+    """Workstream 1's source-security/internal_packages.txt: our private package names,
+    which must never be fetched from a public registry (dependency confusion).
+
+    One entry per line, '#' starts a comment. An entry is either a purl
+    (pkg:npm/%40vulnmart/auth) for one ecosystem, or a bare name (vulnmart-utils),
+    which is treated as internal in every ecosystem.
+    """
+    from .purl import PurlError, parse_purl   # late import: purl imports this module
+    names: dict[str, set[str]] = {e.value: set() for e in Ecosystem}
+    if not Path(path).is_file():
+        log.warning("internal package list %s not found; using only the prefixes in policy.yaml", path)
+        return names
+    for lineno, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        entry = raw.split("#", 1)[0].strip()
+        if not entry:
+            continue
+        if entry.startswith("pkg:"):
+            try:
+                eco, name, _ = parse_purl(entry)
+            except PurlError as e:
+                log.warning("%s:%d: ignoring %r (%s)", path, lineno, entry, e)
+                continue
+            names[eco.value].add(name)
+        else:
+            for eco in Ecosystem:
+                names[eco.value].add(normalize_name(eco, entry))
+    log.info("loaded %d internal package names from %s", sum(map(len, names.values())), path)
+    return names

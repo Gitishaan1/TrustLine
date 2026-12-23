@@ -78,3 +78,26 @@ def test_trust_provenance_bonus_and_grade():
     m.versions["2.0.0"].install_scripts = {"postinstall": "x"}
     score, b = trust.score(m, "2.0.0", now=NOW)
     assert score == 95 and trust.grade(score) == "A"
+
+
+# ---- workstream 1's internal_packages.txt ---------------------------------------------------
+def test_internal_names_file(tmp_path, monkeypatch):
+    from depfw.config import load_internal_names, policy_from_dict
+    lst = tmp_path / "internal_packages.txt"
+    lst.write_text("# internal packages\nvulnmart_Utils   # bare name: every ecosystem\n"
+                   "pkg:npm/%40acme/secret-sdk\npkg:golang/git.acme.lab/billing\npkg:maven/x/y\n\n")
+    names = load_internal_names(lst)
+    assert "vulnmart-utils" in names["pypi"] and "vulnmart_utils" in names["npm"]
+    assert names["npm"] >= {"@acme/secret-sdk"} and names["go"] >= {"git.acme.lab/billing"}
+
+    monkeypatch.setenv("DEPFW_INTERNAL_PACKAGES", str(lst))
+    p = policy_from_dict({"internal": {"pypi_prefixes": []}})
+    assert p.is_internal(Ecosystem.PYPI, "Vulnmart.Utils")
+    assert p.is_internal(Ecosystem.NPM, "@acme/secret-sdk") and not p.is_internal(Ecosystem.NPM, "@acme/other")
+    assert p.is_internal(Ecosystem.GO, "git.acme.lab/billing")
+
+
+def test_missing_internal_names_file_is_not_fatal(tmp_path):
+    from depfw.config import policy_from_dict
+    p = policy_from_dict({"internal": {"names_file": "nope.txt", "pypi_prefixes": ["vulnmart-"]}}, base_dir=tmp_path)
+    assert p.is_internal(Ecosystem.PYPI, "vulnmart-x") and not p.is_internal(Ecosystem.PYPI, "requests")
