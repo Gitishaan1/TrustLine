@@ -1,0 +1,153 @@
+# -----------------------------------------------------------------------------
+# registry-admission/docker-compose.yml  (WS4)
+# Started by "make up-ws4" (through infra/scripts/compose.sh).
+#
+#   registry           registry-guard: the door of the private registry, port 5000 (guide 5.3)
+#                      refuses tag overwrites, then passes everything to Zot
+#   zot                the actual image store (OCI registry); NOT reachable from the
+#                      lab network, only through the guard (network ws4-internal)
+#   decision-reporter  sends Kyverno's admission decisions to the control plane
+#   rekor + friends    OPTIONAL private transparency log (Tier 2): docker compose --profile rekor
+#
+# Variables come from infra/.env (see infra/.env.example).
+# -----------------------------------------------------------------------------
+name: trustline-ws4
+
+x-hardening: &hardening
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  restart: unless-stopped
+
+services:
+  zot:
+    image: ${ZOT_IMAGE:-ghcr.io/project-zot/zot-linux-amd64:v2.1.2}
+    command: ["serve", "/etc/zot/config.json"]
+    volumes:
+      - ./zot/config.json:/etc/zot/config.json:ro
+      - ../infra/.secrets/registry:/etc/zot/auth:ro
+      - zot-data:/var/lib/registry
+    networks: [ws4-internal]
+    <<: *hardening
+    tmpfs: ["/tmp"]
+
+  registry:
+    build:
+      context: ..
+      dockerfile: registry-admission/registry-guard/Dockerfile
+    image: trustline/registry-guard:local
+    environment:
+      ZOT_URL: http://zot:5000
+      GUARD_DENIED_TAGS: ${GUARD_DENIED_TAGS:-latest}
+      TRUSTLINE_API_URL: ${TRUSTLINE_API_URL:-http://control-plane:8000}
+      TRUSTLINE_API_TOKEN: ${TRUSTLINE_API_TOKEN:-}
+      TRUSTLINE_EVENT_SPOOL: /tmp/events.spool.jsonl
+    ports:
+      # Host access for pushes from this machine. Bound to localhost only.
+      - "127.0.0.1:${REGISTRY_HOST_PORT:-5000}:5000"
+    networks:
+      trustline-lab: {}
+      ws4-internal: {}
+    depends_on: [zot]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    <<: *hardening
+    tmpfs: ["/tmp"]
+
+  decision-reporter:
+    build:
+      context: ..
+      dockerfile: registry-admission/decision-reporter/Dockerfile
+    image: trustline/decision-reporter:local
+    environment:
+      KUBECONFIG_PATH: /kube/kubeconfig
+      STATE_DIR: /state
+      POLL_SECONDS: "10"
+      TRUSTLINE_API_URL: ${TRUSTLINE_API_URL:-http://control-plane:8000}
+      TRUSTLINE_API_TOKEN: ${TRUSTLINE_API_TOKEN:-}
+    volumes:
+      - ../infra/.secrets/reporter:/kube:ro
+      - reporter-state:/state
+    tmpfs: ["/tmp"]  # the kubernetes client writes the cluster CA to a temp file
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # k3s on the shared VM
+    networks: [trustline-lab]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(0 if time.time() - os.path.getmtime('/state/heartbeat') < 120 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    <<: *hardening
+
+  # ---------------------------------------------------------------- optional: private Rekor (Tier 2)
+  # Start with:  docker compose -f registry-admission/docker-compose.yml --env-file infra/.env --profile rekor up -d
+  # then set REKOR_URL=http://rekor:3003 in infra/.env and run make policies. See docs/ws4/SIGNING_MODES.md.
+  rekor-mysql:
+    profiles: ["rekor"]
+    image: gcr.io/trillian-opensource-ci/db_server:v1.6.1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${REKOR_DB_ROOT_PASSWORD:-lab-only-change-me}
+      MYSQL_DATABASE: trillian
+      MYSQL_USER: trillian
+      MYSQL_PASSWORD: ${REKOR_DB_PASSWORD:-lab-only-change-me}
+    volumes: [rekor-mysql:/var/lib/mysql]
+    networks: [ws4-internal]
+    restart: unless-stopped
+
+  rekor-redis:
+    profiles: ["rekor"]
+    image: redis:7.2.6-alpine  # 7.2 is the last BSD-3 licensed line (docs/ws4/THIRD_PARTY_WS4.md)
+    command: ["redis-server", "--appendonly", "yes"]
+    networks: [ws4-internal]
+    restart: unless-stopped
+
+  trillian-log-server:
+    profiles: ["rekor"]
+    image: gcr.io/trillian-opensource-ci/log_server:v1.6.1
+    command: ["--quota_system=noop", "--storage_system=mysql",
+              "--mysql_uri=trillian:${REKOR_DB_PASSWORD:-lab-only-change-me}@tcp(rekor-mysql:3306)/trillian",
+              "--rpc_endpoint=0.0.0.0:8090", "--http_endpoint=0.0.0.0:8091", "--alsologtostderr"]
+    depends_on: [rekor-mysql]
+    networks: [ws4-internal]
+    restart: unless-stopped
+
+  trillian-log-signer:
+    profiles: ["rekor"]
+    image: gcr.io/trillian-opensource-ci/log_signer:v1.6.1
+    command: ["--quota_system=noop", "--storage_system=mysql",
+              "--mysql_uri=trillian:${REKOR_DB_PASSWORD:-lab-only-change-me}@tcp(rekor-mysql:3306)/trillian",
+              "--rpc_endpoint=0.0.0.0:8090", "--http_endpoint=0.0.0.0:8091", "--force_master", "--alsologtostderr"]
+    depends_on: [rekor-mysql]
+    networks: [ws4-internal]
+    restart: unless-stopped
+
+  rekor:
+    profiles: ["rekor"]
+    image: gcr.io/projectsigstore/rekor-server:v1.3.7
+    command: ["serve", "--trillian_log_server.address=trillian-log-server", "--trillian_log_server.port=8090",
+              "--redis_server.address=rekor-redis", "--redis_server.port=6379",
+              "--rekor_server.address=0.0.0.0", "--port=3003", "--rekor_server.signer=memory",
+              "--enable_retrieve_api=true", "--log_type=prod"]
+    depends_on: [trillian-log-server, trillian-log-signer, rekor-redis]
+    ports: ["127.0.0.1:3003:3003"]
+    networks:
+      trustline-lab: {}
+      ws4-internal: {}
+    restart: unless-stopped
+
+networks:
+  trustline-lab:
+    external: true
+    name: trustline-lab
+  ws4-internal:
+    internal: true   # Zot and the Rekor database are only reachable by WS4's own services
+
+volumes:
+  zot-data: {}
+  reporter-state: {}
+  rekor-mysql: {}
