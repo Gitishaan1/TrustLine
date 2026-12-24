@@ -1,0 +1,127 @@
+# depfw in Docker, 2026-12-24T06:39:41Z
+# docker 29.10.2, image depfw:0.2.0
+
+## 1. Container state (make status-ws2)
+
+$ docker compose -f docker-compose.yml --project-directory . ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}'
+NAME      STATUS                        PORTS
+depfw     Up About a minute (healthy)   127.0.0.1:8100-8103->8100-8103/tcp
+
+$ curl -s http://127.0.0.1:8100/health
+{"status":"ok","service":"depfw","mode":"enforce","killswitch":{"enabled":false},"pending_quarantine":0,"admin_holds":0}
+## 2. Contract ports 8100-8103 (guide 5.3)
+
+$ code http://127.0.0.1:8101/simple/
+HTTP 200
+
+$ code http://127.0.0.1:8101/health   # admin routes not on proxy ports
+HTTP 404
+
+$ code http://127.0.0.1:8102/lodash
+HTTP 200
+
+$ code http://127.0.0.1:8103/github.com/gorilla/mux/@v/list
+HTTP 200
+
+## 3. Admin auth
+
+$ code -X POST http://127.0.0.1:8100/admin/quarantine -H 'Content-Type: application/json' -d '{"purl":"pkg:npm/left-pad","reason":"no token"}'   # expect 401
+HTTP 401
+
+## 4. Kill-switch hooks (guide 5.8) and persistence across a restart
+
+$ curl -s -X POST http://127.0.0.1:8100/admin/quarantine '-H' 'Authorization: Bearer <lab token>' '-H' 'X-Depfw-User: docker-smoke' '-H' 'Content-Type: application/json' -d '{"purl":"pkg:npm/left-pad","reason":"docker smoke test"}'
+{"status":"quarantined","purl":"pkg:npm/left-pad","hold":{"id":1,"ecosystem":"npm","name":"left-pad","version":"*","reason":"docker smoke test","created_by":"docker-smoke","created_at":"2026-12-24T06:39:49+00:00","released_by":null,"released_at":null}}
+$ docker restart depfw >/dev/null && sleep 6 && echo restarted
+restarted
+
+$ curl -s http://127.0.0.1:8100/admin/quarantine   # hold must still be listed after restart
+[{"id":1,"ecosystem":"npm","name":"left-pad","version":"*","reason":"docker smoke test","created_by":"docker-smoke","created_at":"2026-12-24T06:39:49+00:00","released_by":null,"released_at":null}]
+$ curl -s -X POST http://127.0.0.1:8100/admin/release '-H' 'Authorization: Bearer <lab token>' '-H' 'X-Depfw-User: docker-smoke' '-H' 'Content-Type: application/json' -d '{"purl":"pkg:npm/left-pad"}'
+{"status":"released","purl":"pkg:npm/left-pad","released":[{"id":1,"ecosystem":"npm","name":"left-pad","version":"*","reason":"docker smoke test","created_by":"docker-smoke","created_at":"2026-12-24T06:39:49+00:00","released_by":null,"released_at":null}]}
+## 5. Real installs through the PyPI proxy (port 8101)
+
+$ pip download --no-deps --no-cache-dir -d <download-dir> --index-url http://127.0.0.1:8101/simple/ --trusted-host 127.0.0.1 six==1.16.0 | tail -2   # expect: allowed
+
+Saved <download-dir>/six-1.16.0-py2.py3-none-any.whl
+Successfully downloaded six
+
+$ pip download --no-deps --no-cache-dir -d <download-dir> --index-url http://127.0.0.1:8101/simple/ --trusted-host 127.0.0.1 reqeusts | tail -3   # typosquat of requests: expect refused
+ERROR: Could not find a version that satisfies the requirement reqeusts (from versions: none)
+
+ERROR: No matching distribution found for reqeusts
+Looking in indexes: http://127.0.0.1:8101/simple/
+
+$ curl -s 'http://127.0.0.1:8100/api/evaluate?ecosystem=pypi&name=reqeusts&version=0.0.1'
+{"ecosystem":"pypi","name":"reqeusts","version":"0.0.1","verdict":"block","trust_score":null,"trust_breakdown":[],"overridden_by":null,"findings":[{"check":"not-found","severity":"low","verdict":"block","message":"reqeusts@0.0.1 not found upstream","evidence":{}}]}
+$ curl -s 'http://127.0.0.1:8100/api/evaluate?ecosystem=npm&name=lodahs&version=1.0.0'
+{"ecosystem":"npm","name":"lodahs","version":"1.0.0","verdict":"block","trust_score":null,"trust_breakdown":[],"overridden_by":null,"findings":[{"check":"not-found","severity":"low","verdict":"block","message":"lodahs@1.0.0 not found upstream","evidence":{}}]}
+$ curl -s 'http://127.0.0.1:8100/api/evaluate?ecosystem=npm&name=lodash&version=4.17.21'
+{"ecosystem":"npm","name":"lodash","version":"4.17.21","verdict":"allow","trust_score":100,"trust_breakdown":[],"overridden_by":null,"findings":[]}
+## 6. npm and Go proxies serve real metadata
+
+$ curl -s http://127.0.0.1:8102/lodash | python -c 'import json,sys; d=json.load(sys.stdin); print(d["name"], len(d["versions"]), "versions served; latest =", d["dist-tags"]["latest"])'
+lodash 117 versions served; latest = 4.18.1
+
+$ curl -s http://127.0.0.1:8103/github.com/gorilla/mux/@v/list | tail -3
+v1.8.1
+v1.6.2
+v1.7.4
+
+## 7. Events recorded (package_decision)
+
+$ curl -s 'http://127.0.0.1:8100/api/events?since=0&limit=200' | python -c 'import json,sys,collections; d=json.load(sys.stdin); ev=d if isinstance(d,list) else d.get("events",d.get("items",[])); print(len(ev), "events;", dict(collections.Counter((e.get("event") or e).get("event_type") for e in ev)))'
+4 events; {None: 4}
+
+## 8. Container hardening
+
+$ docker inspect depfw --format 'user={{.Config.User}} read_only={{.HostConfig.ReadonlyRootfs}} cap_drop={{.HostConfig.CapDrop}} security_opt={{.HostConfig.SecurityOpt}}'
+user=10001 read_only=true cap_drop=[ALL] security_opt=[no-new-privileges:true]
+
+$ docker exec depfw id
+uid=10001(depfw) gid=999(depfw) groups=999(depfw)
+
+$ docker exec depfw sh -c 'touch /app/x' ; echo exit=$?   # read-only root: expect failure
+touch: cannot touch '/app/x': Read-only file system
+exit=1
+
+## 9. down-ws2 then up-ws2 again
+
+$ docker compose -f docker-compose.yml --project-directory . down 2>&1 | tail -2
+ Container depfw Removing 
+ Container depfw Removed 
+
+$ s=$(date +%s); docker compose -f docker-compose.yml --project-directory . up -d 2>&1 | tail -1; for i in $(seq 1 30); do curl -fs http://127.0.0.1:8100/health >/dev/null && break; sleep 1; done; echo healthy after $(( $(date +%s) - s ))s
+ Container depfw Started 
+healthy after 4s
+
+## server log (last 25 lines)
+internal package list /app/source-security/internal_packages.txt not found; using only the prefixes in policy.yaml
+depfw listening on 0.0.0.0: admin 8100, PyPI 8101, npm 8102, Go 8103
+2026-12-24 06:40:19,792 WARNING depfw.groundtruth: ground truth file /app/vulnmart/ground_truth.json not found; findings will have ground_truth_id null
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     172.18.0.1:54682 - "GET /health HTTP/1.1" 200 OK
+
+## 10. Rules on real registry data (run right after the above)
+
+$ curl -s 'http://127.0.0.1:8100/api/evaluate?ecosystem=npm&name=loadash&version=1.0.0'   # real npm package one letter away from lodash
+verdict: quarantine | trust_score: 25
+   few-releases -10 2 release(s) in total
+   single-maintainer -5 one maintainer (bus factor / single account to compromise)
+   new-publisher -20 published by 'ehsalazar', who never published earlier versions
+   typosquat -40 'loadash' looks like a typosquat of 'lodash' (edit-distance-1)
+  finding: typosquat high 'loadash' looks like a typosquat of 'lodash' (edit-distance-1)
+  finding: trust-score medium trust score 25 below quarantine threshold 50
+
+$ curl -s 'http://127.0.0.1:8100/api/evaluate?ecosystem=npm&name=typescript&version=7.1.2'   # published 2026-12-17T21:07Z, under 7 days old
+verdict: quarantine
+  finding: cooldown version 7.1.2 was published 153.6h ago; cooldown is 7 days (available 2026-12-24T21:07+00:00)
+
+$ curl -s 'http://127.0.0.1:8100/api/events?since=0&limit=500'   # summary
+5 events by type: {'package_decision': 3, 'capability_diff': 1, 'finding': 1}
+all producer=ws2-depfw, schema_version=1.0: True
+
+Note: 'reqeusts' (section 5) is refused because it does not exist upstream (rule not-found);
+'loadash' exists on npm, so it exercises the typosquat rule itself.
