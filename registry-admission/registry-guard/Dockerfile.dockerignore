@@ -1,0 +1,6 @@
+# Only send what the image needs to the Docker build (the context is the repo root).
+**
+!registry-admission/registry-guard/requirements.txt
+!registry-admission/registry-guard/registry_guard/**
+!evidence/trustline_evidence/**
+**/__pycache__

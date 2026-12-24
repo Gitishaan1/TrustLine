@@ -1,0 +1,5 @@
+**
+!registry-admission/decision-reporter/requirements.txt
+!registry-admission/decision-reporter/decision_reporter/**
+!evidence/trustline_evidence/**
+**/__pycache__

@@ -1,0 +1,6 @@
+# docker stats --no-stream, WS4 + kind cluster up, 2026-12-24T12:48:21Z
+NAME                                                   CPU %     MEM USAGE / LIMIT
+trustline-control-plane                                19.06%    1.145GiB / 7.748GiB
+trustline-ws4-registry-admission-registry-1            0.19%     49.77MiB / 7.748GiB
+trustline-ws4-registry-admission-decision-reporter-1   0.00%     91.91MiB / 7.748GiB
+trustline-ws4-registry-admission-zot-1                 0.27%     224.9MiB / 7.748GiB

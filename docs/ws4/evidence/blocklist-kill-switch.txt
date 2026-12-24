@@ -1,0 +1,14 @@
+# block-digest.sh --evict, 2026-12-24T12:48:10Z
+# pods using the digest before:
+tl-probe             sample                                            0/1   Completed   0
+[ws4] evicted pod tl-probe/sample
+[ws4] OK   blocked sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e
+{"digest": "sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e", "action": "add", "evicted": ["tl-probe/sample"], "elapsed_ms": 209}
+# admission now:
+trustline-deny-blocklisted:
+  deny-blocklisted-digest: 'An image digest in this workload is on the TrustLine blocklist
+    (trustline-system/trustline-blocklist). Workload digests: sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e'
+# pods after:
+0
+[ws4] OK   unblocked sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e
+{"digest": "sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e", "action": "remove", "evicted": [], "elapsed_ms": 94}

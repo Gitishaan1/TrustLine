@@ -1,0 +1,13 @@
+# Generated evidence (SBOMs, provenance, logs) - kept as CI artifacts, not in git.
+out/
+.env
+# Private keys must never be here. Only *.pub files belong in keys/.
+*.key
+keys/*
+!keys/*.pub
+!keys/README.md
+!keys/retired/
+!keys/previous/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,11 @@
+# second push of tag ws4demo20261224180825 with DIFFERENT content, 2026-12-24T12:47:55Z
+e88090b39a19: Layer already exists
+b8ad00fa7c16: Already exists
+error from registry: tag 'ws4demo20261224180825' already points at sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e and tags are immutable in TrustLine. Push a new tag (the new git commit SHA) instead.
+
+# the tag still points at the original digest:
+docker-content-digest: sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e
+
+# registry-guard log:
+2026-12-24 12:23:45,255 registry-guard WARNING DENIED push vulnmart/api:latest (tag 'latest' is not allowed in TrustLine: tag images with the git commit SHA and deploy them by digest (guide 5.4))
+2026-12-24 12:47:56,496 registry-guard WARNING DENIED push vulnmart/r3-sample:ws4demo20261224180825 (tag 'ws4demo20261224180825' already points at sha256:cb4a9ee2a41833119cb42e88c461acd27890937040a779ef07ad8c4181ed222e and tags are immutable in TrustLine. Push a new tag (the new git commit SHA) instead.)

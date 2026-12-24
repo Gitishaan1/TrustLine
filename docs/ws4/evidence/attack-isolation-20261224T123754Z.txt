@@ -1,0 +1,12 @@
+TrustLine attack network isolation check
+time:    2026-12-24T12:37:54Z
+network: trustline-attack  internal=true
+
+PASS  internet by IP (1.1.1.1:443)                            blocked
+PASS  internet by IP (8.8.8.8:53 tcp)                         blocked
+PASS  public DNS name (github.com)                            blocked
+PASS  lab name 'registry' resolves                            blocked
+PASS  lab name 'control-plane' resolves                       blocked
+PASS  registry lab IP directly (172.28.0.3:5000)              blocked
+
+RESULT: isolated

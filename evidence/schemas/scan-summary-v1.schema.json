@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trustline.lab/schemas/scan-summary-v1.schema.json",
+  "title": "TrustLine scan summary (predicate type https://trustline.lab/attestations/scan/v1)",
+  "description": "WS3 writes the input part; evidence/sign-and-attest.sh adds image, schema_version and vex before signing. Enforced by evidence/trustline_evidence/scan_summary.py.",
+  "type": "object",
+  "required": ["tools", "counts", "pipeline_run_id", "gate_result"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "image": { "type": "string", "description": "Added by WS4: registry:5000/<repo>@sha256:<digest>" },
+    "tools": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "examples": [["trivy", "grype", "osv-scanner"]] },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low", "info"],
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "critical_cves": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "CVE IDs of the critical findings. Needed so that VEX statements can justify them. Criticals without an ID can never be justified."
+    },
+    "pipeline_run_id": { "type": "string", "minLength": 1 },
+    "gate_result": { "enum": ["pass", "fail"] },
+    "generated_at": { "type": "string", "description": "ISO 8601 UTC" },
+    "vex": {
+      "type": "object",
+      "description": "Added by WS4. The admission policy checks unjustified_critical == 0.",
+      "required": ["applied", "justified_critical", "justified_cves", "unjustified_critical"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "document_id": { "type": ["string", "null"] },
+        "justified_critical": { "type": "integer", "minimum": 0 },
+        "justified_cves": { "type": "array", "items": { "type": "string" } },
+        "unjustified_critical": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

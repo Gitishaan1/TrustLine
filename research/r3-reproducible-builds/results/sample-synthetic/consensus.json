@@ -1,0 +1,19 @@
+{
+  "agreeing_builders": [
+    "builder-a"
+  ],
+  "candidate_digest": "sha256:a746a6b8cc945388c826b1357b1128f8844518bdf6a9b5a266ad709cad5b47b0",
+  "digests_seen": [
+    "sha256:a746a6b8cc945388c826b1357b1128f8844518bdf6a9b5a266ad709cad5b47b0",
+    "sha256:fbe420bb930965efc150a9c9b2cd4721aea89e0aea159f568aca651e47acef45"
+  ],
+  "disagreeing_builders": [
+    "builder-b"
+  ],
+  "finding_event": {
+    "event_id": "f7eb9fbe-9ba2-4439-96af-87aa35c696c8",
+    "status": "disabled"
+  },
+  "required_builders": 2,
+  "result": "fail"
+}

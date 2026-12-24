@@ -1,0 +1,19 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000011",
+  "event_type": "attestation_published",
+  "payload": {
+    "attestation_type": "https://slsa.dev/provenance/v1",
+    "digest": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "format": "in-toto/cosign",
+    "image": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "predicate_ref": "evidence/out/<digest>/provenance.json",
+    "signer_identity": "trustline-lab-key:evidence/keys/cosign.pub"
+  },
+  "producer": "ws4-evidence",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "type": "artifact"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}
