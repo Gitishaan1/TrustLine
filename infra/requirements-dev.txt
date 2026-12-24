@@ -1,0 +1,6 @@
+# Everything needed to run ALL WS4 tests on a laptop (make test-ws4 installs it into .venv-ws4).
+# Runtime code of evidence/, infra/scripts/ and research/r3 needs only the Python standard library.
+-r ../registry-admission/registry-guard/requirements.txt
+-r ../registry-admission/decision-reporter/requirements.txt
+pytest==8.3.4
+# PyYAML (used by the policy tests) comes pinned from the decision-reporter list above.
