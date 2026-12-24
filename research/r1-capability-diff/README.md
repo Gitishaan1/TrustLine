@@ -1,6 +1,6 @@
 # R1: Package capability diffing
 
-**Owner:** Workstream 2 · **Status:** implemented in depfw; evaluation harness ready; datasets not yet run (Tier 2, 30 Dec – 2 Jan).
+**Owner:** Workstream 2 · **Status:** implemented in depfw; benign half measured on real releases (24 Dec 2026, FPR 1.4%); malicious half to run inside the isolated lab.
 
 ## Question
 
@@ -49,7 +49,45 @@ Manifest format: see the docstring at the top of [`evaluate.py`](evaluate.py).
 | Run | Pairs | Precision | Recall | FPR | Notes |
 |---|---|---|---|---|---|
 | Demo (synthetic, 19 Dec 2026) | 4 | 1.0 | 1.0 | 0.0 | Proves the harness runs; **not a result** |
-| Malicious vs popular datasets | – | – | – | – | to do (Tier 2) |
+| **Benign: real popular releases (24 Dec 2026)** | 207 | – | – | **0.014** (3/207) | 40 npm + 29 PyPI packages, last 3 consecutive pairs each. [`results.benign.json`](results.benign.json) |
+| Malicious dataset | – | – | – | – | to do, **inside the isolated lab only** (see below) |
+
+Precision and recall need the malicious half; the benign run alone measures only the false-positive rate.
+
+### Benign run (real data, 24 Dec 2026)
+
+```bash
+python research/r1-capability-diff/fetch_benign.py OUT_DIR          # downloads real archives, checks registry hashes
+python research/r1-capability-diff/evaluate.py OUT_DIR/manifest.json --out results.benign.json
+```
+
+[`fetch_benign.py`](fetch_benign.py) takes the first 40 npm and 30 PyPI names from depfw's popular lists and
+downloads their last 4 stable releases from the public registries. Every archive is checked against the hash
+the registry publishes. The archives are only read by the scanner and are not committed (re-download them with the
+command above). `pydantic-core` was skipped (no comparable sdist or pure wheel).
+
+The 3 false positives, and why:
+
+| Pair | Flagged for | What really changed | Verdict |
+|---|---|---|---|
+| npm `bcrypt` 5.1.1 → 6.0.0 | `native_binary` | 6.0.0 started shipping prebuilt `.node` binaries in `prebuilds/` | Real change; a human review is reasonable |
+| PyPI `charset-normalizer` 3.5.2 → 3.5.3 | `install_hook` | `setup.py` gained a `cmdclass` build hook (`_build_hook/pgo.py`) | Real change; reasonable to review |
+| PyPI `rsa` 4.8 → 4.9 | `credential_access`, `install_hook` | the generated `setup.py` embeds the README as `long_description`; a credential regex matched that text | **True false positive**: the regex matches inside string literals |
+
+Fix to consider (future work): skip `credential_access` matches inside the `long_description` string of `setup.py`.
+
+### Malicious half: lab-only procedure
+
+Real malicious samples are handled only inside the isolated lab (guide section 10), never on a laptop.
+On the lab machine, on the `trustline-attack` network:
+
+1. Get samples from a public collection, for example the Datadog
+   [malicious-software-packages-dataset](https://github.com/DataDog/malicious-software-packages-dataset)
+   (password-protected zips). Do not unzip them to disk outside the lab, never install or run them,
+   and do not commit them (reference by ID only).
+2. For each sample, pair it with the package's previous benign version where one exists (`old`), otherwise `null`.
+3. Write a manifest with `"label": "malicious"`, merge it with the benign manifest, and run `evaluate.py` once
+   on the combined file to get precision, recall and FPR together.
 
 ## Known limitations
 
