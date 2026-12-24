@@ -40,10 +40,16 @@ Add your own section below; do not edit anyone else's.
 |---|---|---|
 | 23 Dec | **PR #4** merged: shared contract, ports, docs and research for the dependency firewall | [#4](https://github.com/Gitishaan1/TrustLine/pull/4) |
 | 24 Dec | Moved the Security CI workflow to the repo root and fixed its paths so `pytest` runs in `dependency-firewall/` (folder owned by WS3; to be confirmed with WS3, see PR #3) | [`3468a33`](https://github.com/Gitishaan1/TrustLine/commit/3468a33) |
-| 24 Dec | Added this contribution record and `docs/THIRD_PARTY.md` (depfw's dependencies and licences) | this PR |
+| 24 Dec | Added this contribution record and `docs/THIRD_PARTY.md` (depfw's dependencies and licences) | [#5](https://github.com/Gitishaan1/TrustLine/pull/5) |
+| 24 Dec | Bumped `actions/checkout` and `actions/setup-python` to v7 in the Security CI workflow (WS3 folder) | [`775de32`](https://github.com/Gitishaan1/TrustLine/commit/775de32) |
+| 24 Dec | Docker smoke test of depfw: built and started in 51 s, ports, hooks, restart persistence, real installs, typosquat and cooldown on real packages, container hardening | [`21782e7`](https://github.com/Gitishaan1/TrustLine/commit/21782e7), [#6](https://github.com/Gitishaan1/TrustLine/pull/6) |
+| 24 Dec | R1 on 207 real releases of popular npm/PyPI packages: false-positive rate 0.014 | [`443df08`](https://github.com/Gitishaan1/TrustLine/commit/443df08), [#6](https://github.com/Gitishaan1/TrustLine/pull/6) |
+| 24 Dec | R7 on 7 real historic npm incidents and 343 real releases: 0/7 caught at threshold 50, 0/343 false alarms | [`e2a40b4`](https://github.com/Gitishaan1/TrustLine/commit/e2a40b4), [#6](https://github.com/Gitishaan1/TrustLine/pull/6) |
 
 ### Status on 24 Dec 2026
 
 - **Tier 1:** feature-complete. 128 automated tests pass (`make test-ws2`). `ATTACK_SURFACE.md` delivered (due 24 Dec).
-- **Open:** `make up-ws2` still to be verified in Docker on a clean machine (25 Dec checkpoint);
-  first event to the control plane once WS5 is running; R1 and R7 evaluations on real datasets (Tier 2, 30 Dec – 2 Jan).
+- **Docker:** `up-ws2` / `down-ws2` verified in Docker (evidence in `docs/ws2/evidence/docker-smoke-test.txt`).
+- **R1:** benign half measured on real data; malicious half to run inside the isolated lab.
+- **R7:** measured on real incidents. The score alone catches none at threshold 50; weights to be reviewed.
+- **Open:** first event to the control plane once WS5 is running; WS1's `internal_packages.txt` and `ground_truth.json`.
