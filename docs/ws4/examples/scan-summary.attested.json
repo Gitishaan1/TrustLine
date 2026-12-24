@@ -1,0 +1,31 @@
+{
+  "counts": {
+    "critical": 1,
+    "high": 3,
+    "info": 0,
+    "low": 2,
+    "medium": 5
+  },
+  "critical_cves": [
+    "CVE-2020-14343"
+  ],
+  "gate_result": "pass",
+  "generated_at": "2026-12-25T10:30:00Z",
+  "image": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+  "pipeline_run_id": "1234567890",
+  "schema_version": "1.0",
+  "tools": [
+    "trivy",
+    "grype",
+    "osv-scanner"
+  ],
+  "vex": {
+    "applied": true,
+    "document_id": "https://trustline.lab/vex/00000000-0000-4000-8000-000000000002",
+    "justified_critical": 1,
+    "justified_cves": [
+      "CVE-2020-14343"
+    ],
+    "unjustified_critical": 0
+  }
+}

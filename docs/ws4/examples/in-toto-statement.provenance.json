@@ -1,0 +1,52 @@
+{
+  "_type": "https://in-toto.io/Statement/v0.1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://trustline.lab/buildtypes/container-image/v1",
+      "externalParameters": {
+        "source": {
+          "digest": {
+            "gitCommit": "9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d"
+          },
+          "uri": "git+https://github.com/trustline-group05/trustline@refs/heads/main"
+        },
+        "workflow": {
+          "path": ".github/workflows/secure-pipeline.yml",
+          "ref": "refs/heads/main",
+          "repository": "git+https://github.com/trustline-group05/trustline"
+        }
+      },
+      "internalParameters": {
+        "pipeline_run_id": "1234567890"
+      },
+      "resolvedDependencies": [
+        {
+          "digest": {
+            "gitCommit": "9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d"
+          },
+          "uri": "git+https://github.com/trustline-group05/trustline"
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "https://trustline.lab/builders/ws3-secure-pipeline/v1"
+      },
+      "byproducts": [],
+      "metadata": {
+        "finishedOn": "2026-12-25T10:29:30Z",
+        "invocationId": "https://github.com/trustline-group05/trustline/actions/runs/1234567890/attempts/1",
+        "startedOn": "2026-12-25T10:21:00Z"
+      }
+    }
+  },
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60"
+      },
+      "name": "registry:5000/vulnmart/api"
+    }
+  ]
+}

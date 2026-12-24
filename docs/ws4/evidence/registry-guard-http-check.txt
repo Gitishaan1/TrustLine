@@ -1,0 +1,7 @@
+registry-guard check under uvicorn (real HTTP), fake Zot backend - 2026-12-21T15:11:56Z
+GET /health                       -> {"status":"ok","service":"registry-guard","backend":"zot","backend_reachable":true}
+PUT tag 9c1e7b3 (first push)      -> HTTP 201
+PUT tag 9c1e7b3 (same content)    -> HTTP 201
+PUT tag 9c1e7b3 (other content)   -> HTTP 403 {"errors":[{"code":"DENIED","message":"tag '9c1e7b3' already points at sha256:015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862 and tags are immutable in TrustLine. Push a new tag (the new git commit SHA) instead.","detail":{"repository":"vulnmart/api","tag":"9c1e7b3","existing_digest":"sha256:015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862","attempted_digest":"sha256:7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c"}}]}
+PUT tag latest                    -> HTTP 403
+GET tag 9c1e7b3 (content kept)    -> {"a":1}

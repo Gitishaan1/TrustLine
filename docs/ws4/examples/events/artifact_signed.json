@@ -1,0 +1,19 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000012",
+  "event_type": "artifact_signed",
+  "payload": {
+    "digest": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "image": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "key_fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "signature_format": "cosign",
+    "signer_identity": "trustline-lab-key:evidence/keys/cosign.pub",
+    "transparency_log": null
+  },
+  "producer": "ws4-evidence",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "type": "artifact"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}

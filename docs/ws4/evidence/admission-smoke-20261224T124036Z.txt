@@ -1,0 +1,13 @@
+TrustLine admission smoke test  2026-12-24T12:40:36Z
+PASS  image from Docker Hub                                      deny
+      Error from server: admission webhook "validate.kyverno.svc-fail" denied the request:   resource Pod/trustline-smoke/smoke-8798 was blocked due to the following policies   trustline-require-digest:   require-image-digest: 'validation error: Images must be referenced by digest (registry:5000/<repo>@sh
+PASS  our registry, but tag only (no digest)                     deny
+      Error from server: admission webhook "mutate.kyverno.svc-fail" denied the request:   resource Pod/trustline-smoke/smoke-12433 was blocked due to the following policies   trustline-verify-evidence:   verify-provenance: 'image attestations verification failed, verifiedCount: 0, requiredCount:     1, e
+PASS  our registry + digest, but no signature                    deny
+      Error from server: admission webhook "mutate.kyverno.svc-fail" denied the request:   resource Pod/trustline-smoke/smoke-16067 was blocked due to the following policies   trustline-verify-evidence:   verify-provenance: 'image attestations verification failed, verifiedCount: 0, requiredCount:     1, e
+PASS  image with full TrustLine evidence                         allow
+      pod/smoke-19702 
+PASS  same image after block-digest.sh                           deny
+      Error from server: admission webhook "validate.kyverno.svc-fail" denied the request:   resource Pod/trustline-smoke/smoke-15584 was blocked due to the following policies   trustline-deny-blocklisted:   deny-blocklisted-digest: 'An image digest in this workload is on the TrustLine blocklist     (trus
+PASS  same image after unblock-digest.sh                         allow
+      pod/smoke-11466 

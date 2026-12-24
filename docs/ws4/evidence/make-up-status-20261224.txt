@@ -1,0 +1,35 @@
+== Networks
+  trustline-lab      present  internal=false
+  trustline-attack   present  internal=true
+== Services on trustline-lab
+  control-plane        8000  WS5      absent           /health
+  dashboard            3000  WS5      absent           /
+  postgres             5432  WS5      absent           -
+  neo4j                7474  WS5      absent           /
+  defectdojo           8080  WS5(optional) absent           /
+  grafana              3001  WS5      absent           /api/health
+  prometheus           9090  WS5      absent           /-/healthy
+  registry             5000  WS4      up (HTTP 200)    /health
+  rekor                3003  WS4(optional) absent           /api/v1/log
+  depfw                8100  WS2      absent           /health
+  depfw                8101  WS2      absent           /
+  depfw                8102  WS2      absent           /
+  depfw                8103  WS2      absent           /
+  vulnmart-web         8200  WS1      absent           /
+  vulnmart-api         8201  WS1      absent           /health
+  vulnmart-inventory   8202  WS1      absent           /health
+  falcosidekick        2801  WS6      absent           /healthz
+== attack network
+  attack-listener      9999  WS6      absent
+== Cluster (kind: trustline)
+  node trustline-control-plane        Ready
+  kyverno kyverno-admission-controller ready 1/1
+  kyverno kyverno-background-controller ready 1/1
+  kyverno kyverno-cleanup-controller ready 1/1
+  kyverno kyverno-reports-controller ready 1/1
+  policy trustline-deny-blocklisted           ready=Ready
+  policy trustline-require-builder-consensus  ready=Ready
+  policy trustline-require-digest             ready=Ready
+  policy trustline-require-registry           ready=Ready
+  policy trustline-verify-evidence            ready=Ready
+  blocklist digests: 0

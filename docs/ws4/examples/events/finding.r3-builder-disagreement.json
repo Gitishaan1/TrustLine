@@ -1,0 +1,30 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000019",
+  "event_type": "finding",
+  "payload": {
+    "artifact": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "commit": "9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d",
+    "component": null,
+    "cve": null,
+    "description": "builder-a and builder-b built the same commit but got different digests; one builder may be compromised.",
+    "detected_at": "2026-12-25T10:30:00Z",
+    "evidence_ref": "research/r3-reproducible-builds/results/",
+    "ground_truth_id": null,
+    "id": "00000000-0000-4000-8000-000000000018",
+    "location": null,
+    "repo": null,
+    "schema_version": "1.0",
+    "severity": "critical",
+    "source": "r3-consensus",
+    "title": "Independent builders produced different images",
+    "type": "policy-violation",
+    "workstream": 4
+  },
+  "producer": "ws4-r3",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "1234567890",
+    "type": "build"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}

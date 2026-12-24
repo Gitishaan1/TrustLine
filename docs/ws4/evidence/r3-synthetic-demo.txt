@@ -1,0 +1,9 @@
+[ws4] WARN infra/.env not found, using lab defaults from infra/.env.example (run: make env)
+== Scene 1: two honest builders (synthetic)
+   score 100.0 | verdict reproducible
+   consensus: PASS (both builders produced sha256:fbe420bb930965efc150a9c9b2cd4721aea89e0aea159f568aca651e47acef45)
+   (extra) timestamps-only difference: see compare-builder-a-vs-builder-c-timestamps.md
+== Scene 2: builder-a is compromised
+   score 75.0 | extra files: ['/opt/trustline-r3/tampered-builder-marker.txt']
+   consensus: FAIL -> tampered image is NOT admitted for high-risk use; critical finding sent/spooled
+[ws4] OK   reports in /private/tmp/claude-501/s/122332653767/scratchpad/r3res/20261221T151104Z-synthetic

@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://trustline.lab/vex/00000000-0000-4000-8000-000000000002",
+  "author": "TrustLine WS4 evidence step",
+  "statements": [
+    {
+      "impact_statement": "VulnMart only calls yaml.safe_load; the unsafe full_load path is never used.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "products": [
+        {
+          "@id": "pkg:oci/api@sha256%3A4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60?repository_url=registry:5000/vulnmart/api"
+        }
+      ],
+      "status": "not_affected",
+      "vulnerability": {
+        "name": "CVE-2020-14343"
+      }
+    }
+  ],
+  "timestamp": "2026-12-25T10:30:00Z",
+  "version": 1
+}

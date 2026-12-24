@@ -1,0 +1,27 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000013",
+  "event_type": "policy_decision",
+  "payload": {
+    "action": "admission",
+    "decision": "allow",
+    "digest": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "enforcement": "enforce",
+    "image": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "policy": "trustline-verify-evidence",
+    "reason": "all TrustLine admission rules passed",
+    "resource": {
+      "kind": "Pod",
+      "name": "vulnmart-api-7d9f",
+      "namespace": "vulnmart"
+    },
+    "rule": null,
+    "source": "kyverno-policyreport"
+  },
+  "producer": "ws4-admission",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "type": "artifact"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}

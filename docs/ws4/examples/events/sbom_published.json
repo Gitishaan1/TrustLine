@@ -1,0 +1,21 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000010",
+  "event_type": "sbom_published",
+  "payload": {
+    "component_count": 4,
+    "components_with_purl": 3,
+    "digest": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "format": "CycloneDX",
+    "generator": "syft",
+    "image": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "sbom_ref": "evidence/out/<digest>/sbom.cdx.json",
+    "spec_version": "1.5"
+  },
+  "producer": "ws4-evidence",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "type": "artifact"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}

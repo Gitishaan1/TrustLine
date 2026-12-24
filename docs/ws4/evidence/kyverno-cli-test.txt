@@ -1,0 +1,29 @@
+# make test-policies - real kyverno CLI v1.13.2 on macOS arm64, 2026-12-24T04:31Z
+Loading test  ( policies/admission/tests/kyverno-test.yaml ) ...
+  Loading values/variables ...
+  Loading policies ...
+  Loading resources ...
+  Loading exceptions ...
+  Applying 3 policies to 5 resources ...
+  Checking results ...
+
+│──────────│────────────────────────────│────────────────────────────│───────────────────────────────│────────│────────│
+│ ID (12)  │ POLICY                     │ RULE                       │ RESOURCE                      │ RESULT │ REASON │
+│──────────│────────────────────────────│────────────────────────────│───────────────────────────────│────────│────────│
+│ 1        │ trustline-require-registry │ require-trustline-registry │ Pod/good-pod                  │ Pass   │ Ok     │
+│ 2        │ trustline-require-registry │ require-trustline-registry │ Pod/tag-only-pod              │ Pass   │ Ok     │
+│ 3        │ trustline-require-registry │ require-trustline-registry │ Pod/blocklisted-pod           │ Pass   │ Ok     │
+│ 4        │ trustline-require-registry │ require-trustline-registry │ Pod/dockerhub-pod             │ Pass   │ Ok     │
+│ 5        │ trustline-require-registry │ require-trustline-registry │ Pod/sneaky-init-container-pod │ Pass   │ Ok     │
+│ 6        │ trustline-require-digest   │ require-image-digest       │ Pod/good-pod                  │ Pass   │ Ok     │
+│ 7        │ trustline-require-digest   │ require-image-digest       │ Pod/sneaky-init-container-pod │ Pass   │ Ok     │
+│ 8        │ trustline-require-digest   │ require-image-digest       │ Pod/blocklisted-pod           │ Pass   │ Ok     │
+│ 9        │ trustline-require-digest   │ require-image-digest       │ Pod/dockerhub-pod             │ Pass   │ Ok     │
+│ 10       │ trustline-require-digest   │ require-image-digest       │ Pod/tag-only-pod              │ Pass   │ Ok     │
+│ 11       │ trustline-deny-blocklisted │ deny-blocklisted-digest    │ Pod/good-pod                  │ Pass   │ Ok     │
+│ 12       │ trustline-deny-blocklisted │ deny-blocklisted-digest    │ Pod/blocklisted-pod           │ Pass   │ Ok     │
+│──────────│────────────────────────────│────────────────────────────│───────────────────────────────│────────│────────│
+
+
+Test Summary: 12 tests passed and 0 tests failed
+
