@@ -1,0 +1,2985 @@
+{
+  "cases": 350,
+  "mean_malicious": 85.0,
+  "mean_benign": 98.6,
+  "below_threshold": {
+    "20": {
+      "detected": 0,
+      "of_malicious": 7,
+      "false_alarms": 0,
+      "of_benign": 343
+    },
+    "40": {
+      "detected": 0,
+      "of_malicious": 7,
+      "false_alarms": 0,
+      "of_benign": 343
+    },
+    "50": {
+      "detected": 0,
+      "of_malicious": 7,
+      "false_alarms": 0,
+      "of_benign": 343
+    },
+    "60": {
+      "detected": 0,
+      "of_malicious": 7,
+      "false_alarms": 0,
+      "of_benign": 343
+    },
+    "80": {
+      "detected": 2,
+      "of_malicious": 7,
+      "false_alarms": 0,
+      "of_benign": 343
+    }
+  },
+  "rows": [
+    {
+      "id": "event-stream-3.3.6",
+      "label": "malicious",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://github.com/advisories/GHSA-mh6f-8j2x-4483 ; https://github.com/dominictarr/event-stream/issues/116"
+    },
+    {
+      "id": "event-stream-3.3.4",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/event-stream/v/3.3.4"
+    },
+    {
+      "id": "ua-parser-js-0.7.29",
+      "label": "malicious",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5",
+        "install-scripts -15"
+      ],
+      "source": "https://github.com/advisories/GHSA-pjwm-rvh2-c87w ; https://github.com/faisalman/ua-parser-js/issues/536"
+    },
+    {
+      "id": "ua-parser-js-0.7.28",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/ua-parser-js/v/0.7.28"
+    },
+    {
+      "id": "coa-2.0.3",
+      "label": "malicious",
+      "score": 70,
+      "grade": "B",
+      "deductions": [
+        "install-scripts -15",
+        "dormant-revival -15"
+      ],
+      "source": "https://github.com/advisories/GHSA-73qr-pfmq-6rp8 ; https://github.com/veged/coa/issues/99"
+    },
+    {
+      "id": "coa-2.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/coa/v/2.0.2"
+    },
+    {
+      "id": "rc-1.2.9",
+      "label": "malicious",
+      "score": 65,
+      "grade": "B",
+      "deductions": [
+        "single-maintainer -5",
+        "install-scripts -15",
+        "dormant-revival -15"
+      ],
+      "source": "https://github.com/advisories/GHSA-g2q5-5433-rhrf ; https://github.com/dominictarr/rc/issues/131"
+    },
+    {
+      "id": "rc-1.2.8",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/rc/v/1.2.8"
+    },
+    {
+      "id": "node-ipc-10.1.1",
+      "label": "malicious",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://github.com/advisories/GHSA-97m3-w2cp-4xx6"
+    },
+    {
+      "id": "node-ipc-10.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/node-ipc/v/10.1.0"
+    },
+    {
+      "id": "colors-1.4.44-liberty-2",
+      "label": "malicious",
+      "score": 85,
+      "grade": "A",
+      "deductions": [
+        "dormant-revival -15"
+      ],
+      "source": "https://www.npmjs.com/package/colors?activeTab=versions (publish time) ; https://github.com/Marak/colors.js/issues/285"
+    },
+    {
+      "id": "colors-1.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/colors/v/1.4.0"
+    },
+    {
+      "id": "faker-6.6.6",
+      "label": "malicious",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/faker/v/6.6.6"
+    },
+    {
+      "id": "faker-5.5.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/faker/v/5.5.3"
+    },
+    {
+      "id": "lodash-4.17.16",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.16"
+    },
+    {
+      "id": "lodash-4.17.17",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.17"
+    },
+    {
+      "id": "lodash-4.17.18",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.18"
+    },
+    {
+      "id": "lodash-4.17.19",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.19"
+    },
+    {
+      "id": "lodash-4.17.20",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.20"
+    },
+    {
+      "id": "lodash-4.17.21",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/lodash/v/4.17.21"
+    },
+    {
+      "id": "express-4.17.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/express/v/4.17.2"
+    },
+    {
+      "id": "express-4.17.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/express/v/4.17.3"
+    },
+    {
+      "id": "express-4.18.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/express/v/4.18.0"
+    },
+    {
+      "id": "express-4.18.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/express/v/4.18.1"
+    },
+    {
+      "id": "express-4.18.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/express/v/4.18.2"
+    },
+    {
+      "id": "chalk-4.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/4.0.0"
+    },
+    {
+      "id": "chalk-4.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/4.1.0"
+    },
+    {
+      "id": "chalk-4.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/4.1.1"
+    },
+    {
+      "id": "chalk-4.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/4.1.2"
+    },
+    {
+      "id": "chalk-5.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.0.0"
+    },
+    {
+      "id": "chalk-5.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.0.1"
+    },
+    {
+      "id": "chalk-5.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.1.0"
+    },
+    {
+      "id": "chalk-5.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.1.1"
+    },
+    {
+      "id": "chalk-5.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.1.2"
+    },
+    {
+      "id": "chalk-5.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.2.0"
+    },
+    {
+      "id": "chalk-5.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/chalk/v/5.3.0"
+    },
+    {
+      "id": "debug-4.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.2.0"
+    },
+    {
+      "id": "debug-4.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.3.0"
+    },
+    {
+      "id": "debug-4.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.3.1"
+    },
+    {
+      "id": "debug-3.2.7",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/3.2.7"
+    },
+    {
+      "id": "debug-4.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.3.2"
+    },
+    {
+      "id": "debug-4.3.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.3.3"
+    },
+    {
+      "id": "debug-4.3.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/debug/v/4.3.4"
+    },
+    {
+      "id": "axios-0.19.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.19.1"
+    },
+    {
+      "id": "axios-0.19.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.19.2"
+    },
+    {
+      "id": "axios-0.20.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.20.0"
+    },
+    {
+      "id": "axios-0.21.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.21.0"
+    },
+    {
+      "id": "axios-0.21.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.21.1"
+    },
+    {
+      "id": "axios-0.21.2",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/axios/v/0.21.2"
+    },
+    {
+      "id": "axios-0.21.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.21.3"
+    },
+    {
+      "id": "axios-0.21.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.21.4"
+    },
+    {
+      "id": "axios-0.22.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.22.0"
+    },
+    {
+      "id": "axios-0.23.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.23.0"
+    },
+    {
+      "id": "axios-0.24.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.24.0"
+    },
+    {
+      "id": "axios-0.25.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.25.0"
+    },
+    {
+      "id": "axios-0.26.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.26.0"
+    },
+    {
+      "id": "axios-0.26.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.26.1"
+    },
+    {
+      "id": "axios-0.27.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.27.0"
+    },
+    {
+      "id": "axios-0.27.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.27.1"
+    },
+    {
+      "id": "axios-0.27.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/0.27.2"
+    },
+    {
+      "id": "axios-1.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.0.0"
+    },
+    {
+      "id": "axios-1.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.1.0"
+    },
+    {
+      "id": "axios-1.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.1.1"
+    },
+    {
+      "id": "axios-1.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.1.2"
+    },
+    {
+      "id": "axios-1.1.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.1.3"
+    },
+    {
+      "id": "axios-1.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.0"
+    },
+    {
+      "id": "axios-1.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.1"
+    },
+    {
+      "id": "axios-1.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.2"
+    },
+    {
+      "id": "axios-1.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.3"
+    },
+    {
+      "id": "axios-1.2.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.4"
+    },
+    {
+      "id": "axios-1.2.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.5"
+    },
+    {
+      "id": "axios-1.2.6",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.2.6"
+    },
+    {
+      "id": "axios-1.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.0"
+    },
+    {
+      "id": "axios-1.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.1"
+    },
+    {
+      "id": "axios-1.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.2"
+    },
+    {
+      "id": "axios-1.3.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.3"
+    },
+    {
+      "id": "axios-1.3.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.4"
+    },
+    {
+      "id": "axios-1.3.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.5"
+    },
+    {
+      "id": "axios-1.3.6",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.3.6"
+    },
+    {
+      "id": "axios-1.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.4.0"
+    },
+    {
+      "id": "axios-1.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.5.0"
+    },
+    {
+      "id": "axios-1.5.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.5.1"
+    },
+    {
+      "id": "axios-1.6.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/axios/v/1.6.0"
+    },
+    {
+      "id": "axios-1.6.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/axios/v/1.6.1"
+    },
+    {
+      "id": "axios-1.6.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/axios/v/1.6.2"
+    },
+    {
+      "id": "axios-1.6.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/axios/v/1.6.3"
+    },
+    {
+      "id": "commander-4.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/4.1.0"
+    },
+    {
+      "id": "commander-4.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/4.1.1"
+    },
+    {
+      "id": "commander-5.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/5.0.0"
+    },
+    {
+      "id": "commander-5.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/5.1.0"
+    },
+    {
+      "id": "commander-6.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/6.0.0"
+    },
+    {
+      "id": "commander-6.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/6.1.0"
+    },
+    {
+      "id": "commander-6.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/6.2.0"
+    },
+    {
+      "id": "commander-6.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/6.2.1"
+    },
+    {
+      "id": "commander-7.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/7.0.0"
+    },
+    {
+      "id": "commander-7.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/7.1.0"
+    },
+    {
+      "id": "commander-7.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/7.2.0"
+    },
+    {
+      "id": "commander-8.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/8.0.0"
+    },
+    {
+      "id": "commander-8.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/8.1.0"
+    },
+    {
+      "id": "commander-8.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/8.2.0"
+    },
+    {
+      "id": "commander-8.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/8.3.0"
+    },
+    {
+      "id": "commander-9.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.0.0"
+    },
+    {
+      "id": "commander-9.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.1.0"
+    },
+    {
+      "id": "commander-9.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.2.0"
+    },
+    {
+      "id": "commander-9.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.3.0"
+    },
+    {
+      "id": "commander-9.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.4.0"
+    },
+    {
+      "id": "commander-9.4.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.4.1"
+    },
+    {
+      "id": "commander-9.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/9.5.0"
+    },
+    {
+      "id": "commander-10.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/10.0.0"
+    },
+    {
+      "id": "commander-10.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/10.0.1"
+    },
+    {
+      "id": "commander-11.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/11.0.0"
+    },
+    {
+      "id": "commander-11.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/commander/v/11.1.0"
+    },
+    {
+      "id": "semver-7.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.1.2"
+    },
+    {
+      "id": "semver-7.1.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.1.3"
+    },
+    {
+      "id": "semver-7.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.2.0"
+    },
+    {
+      "id": "semver-7.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.2.1"
+    },
+    {
+      "id": "semver-7.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.2.2"
+    },
+    {
+      "id": "semver-7.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.2.3"
+    },
+    {
+      "id": "semver-7.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.0"
+    },
+    {
+      "id": "semver-7.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.1"
+    },
+    {
+      "id": "semver-7.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.2"
+    },
+    {
+      "id": "semver-7.3.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.3"
+    },
+    {
+      "id": "semver-7.3.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.4"
+    },
+    {
+      "id": "semver-7.3.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.5"
+    },
+    {
+      "id": "semver-7.3.6",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.6"
+    },
+    {
+      "id": "semver-7.3.7",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.7"
+    },
+    {
+      "id": "semver-7.3.8",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.3.8"
+    },
+    {
+      "id": "semver-7.4.0",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.4.0"
+    },
+    {
+      "id": "semver-7.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/7.5.0"
+    },
+    {
+      "id": "semver-7.5.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.5.1"
+    },
+    {
+      "id": "semver-7.5.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.5.2"
+    },
+    {
+      "id": "semver-7.5.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.5.3"
+    },
+    {
+      "id": "semver-7.5.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [
+        "provenance +10"
+      ],
+      "source": "https://www.npmjs.com/package/semver/v/7.5.4"
+    },
+    {
+      "id": "semver-5.7.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/5.7.2"
+    },
+    {
+      "id": "semver-6.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/semver/v/6.3.1"
+    },
+    {
+      "id": "uuid-3.4.0",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/uuid/v/3.4.0"
+    },
+    {
+      "id": "uuid-7.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/7.0.0"
+    },
+    {
+      "id": "uuid-7.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/7.0.1"
+    },
+    {
+      "id": "uuid-7.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/7.0.2"
+    },
+    {
+      "id": "uuid-7.0.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/7.0.3"
+    },
+    {
+      "id": "uuid-8.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.0.0"
+    },
+    {
+      "id": "uuid-8.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.1.0"
+    },
+    {
+      "id": "uuid-8.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.2.0"
+    },
+    {
+      "id": "uuid-8.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.3.0"
+    },
+    {
+      "id": "uuid-8.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.3.1"
+    },
+    {
+      "id": "uuid-8.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/8.3.2"
+    },
+    {
+      "id": "uuid-9.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/9.0.0"
+    },
+    {
+      "id": "uuid-9.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/uuid/v/9.0.1"
+    },
+    {
+      "id": "yargs-15.1.0",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/yargs/v/15.1.0"
+    },
+    {
+      "id": "yargs-15.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/15.2.0"
+    },
+    {
+      "id": "yargs-15.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/15.3.0"
+    },
+    {
+      "id": "yargs-14.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/14.2.3"
+    },
+    {
+      "id": "yargs-13.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/13.3.2"
+    },
+    {
+      "id": "yargs-15.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/15.3.1"
+    },
+    {
+      "id": "yargs-7.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/7.1.1"
+    },
+    {
+      "id": "yargs-15.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/15.4.0"
+    },
+    {
+      "id": "yargs-15.4.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/15.4.1"
+    },
+    {
+      "id": "yargs-16.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.0.0"
+    },
+    {
+      "id": "yargs-16.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.0.1"
+    },
+    {
+      "id": "yargs-16.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.0.2"
+    },
+    {
+      "id": "yargs-16.0.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.0.3"
+    },
+    {
+      "id": "yargs-16.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.1.0"
+    },
+    {
+      "id": "yargs-16.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.1.1"
+    },
+    {
+      "id": "yargs-16.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/16.2.0"
+    },
+    {
+      "id": "yargs-7.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/7.1.2"
+    },
+    {
+      "id": "yargs-17.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.0.0"
+    },
+    {
+      "id": "yargs-17.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.0.1"
+    },
+    {
+      "id": "yargs-17.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.1.0"
+    },
+    {
+      "id": "yargs-17.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.1.1"
+    },
+    {
+      "id": "yargs-17.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.2.0"
+    },
+    {
+      "id": "yargs-17.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.2.1"
+    },
+    {
+      "id": "yargs-17.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.3.0"
+    },
+    {
+      "id": "yargs-17.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.3.1"
+    },
+    {
+      "id": "yargs-17.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.4.0"
+    },
+    {
+      "id": "yargs-17.4.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.4.1"
+    },
+    {
+      "id": "yargs-17.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.5.0"
+    },
+    {
+      "id": "yargs-17.5.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.5.1"
+    },
+    {
+      "id": "yargs-17.6.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.6.0"
+    },
+    {
+      "id": "yargs-17.6.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.6.1"
+    },
+    {
+      "id": "yargs-17.6.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.6.2"
+    },
+    {
+      "id": "yargs-17.7.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.7.0"
+    },
+    {
+      "id": "yargs-17.7.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.7.1"
+    },
+    {
+      "id": "yargs-17.7.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/yargs/v/17.7.2"
+    },
+    {
+      "id": "ws-7.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.2.2"
+    },
+    {
+      "id": "ws-7.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.2.3"
+    },
+    {
+      "id": "ws-7.2.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.2.5"
+    },
+    {
+      "id": "ws-7.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.3.0"
+    },
+    {
+      "id": "ws-7.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.3.1"
+    },
+    {
+      "id": "ws-7.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.0"
+    },
+    {
+      "id": "ws-7.4.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.1"
+    },
+    {
+      "id": "ws-7.4.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.2"
+    },
+    {
+      "id": "ws-7.4.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.3"
+    },
+    {
+      "id": "ws-7.4.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.4"
+    },
+    {
+      "id": "ws-7.4.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.5"
+    },
+    {
+      "id": "ws-7.4.6",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.4.6"
+    },
+    {
+      "id": "ws-6.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/6.2.2"
+    },
+    {
+      "id": "ws-5.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/5.2.3"
+    },
+    {
+      "id": "ws-7.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.0"
+    },
+    {
+      "id": "ws-7.5.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.1"
+    },
+    {
+      "id": "ws-7.5.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.2"
+    },
+    {
+      "id": "ws-7.5.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.3"
+    },
+    {
+      "id": "ws-8.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.0.0"
+    },
+    {
+      "id": "ws-8.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.1.0"
+    },
+    {
+      "id": "ws-8.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.2.0"
+    },
+    {
+      "id": "ws-7.5.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.4"
+    },
+    {
+      "id": "ws-8.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.2.1"
+    },
+    {
+      "id": "ws-7.5.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.5"
+    },
+    {
+      "id": "ws-8.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.2.2"
+    },
+    {
+      "id": "ws-8.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.2.3"
+    },
+    {
+      "id": "ws-8.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.3.0"
+    },
+    {
+      "id": "ws-7.5.6",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.6"
+    },
+    {
+      "id": "ws-8.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.4.0"
+    },
+    {
+      "id": "ws-8.4.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.4.1"
+    },
+    {
+      "id": "ws-8.4.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.4.2"
+    },
+    {
+      "id": "ws-7.5.7",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.7"
+    },
+    {
+      "id": "ws-8.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.5.0"
+    },
+    {
+      "id": "ws-8.6.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.6.0"
+    },
+    {
+      "id": "ws-7.5.8",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.8"
+    },
+    {
+      "id": "ws-8.7.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.7.0"
+    },
+    {
+      "id": "ws-8.8.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.8.0"
+    },
+    {
+      "id": "ws-7.5.9",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/7.5.9"
+    },
+    {
+      "id": "ws-8.8.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.8.1"
+    },
+    {
+      "id": "ws-8.9.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.9.0"
+    },
+    {
+      "id": "ws-8.10.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.10.0"
+    },
+    {
+      "id": "ws-8.11.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.11.0"
+    },
+    {
+      "id": "ws-8.12.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.12.0"
+    },
+    {
+      "id": "ws-8.12.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.12.1"
+    },
+    {
+      "id": "ws-8.13.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.13.0"
+    },
+    {
+      "id": "ws-8.14.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.14.0"
+    },
+    {
+      "id": "ws-8.14.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.14.1"
+    },
+    {
+      "id": "ws-8.14.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.14.2"
+    },
+    {
+      "id": "ws-8.15.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.15.0"
+    },
+    {
+      "id": "ws-8.15.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.15.1"
+    },
+    {
+      "id": "ws-8.16.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/ws/v/8.16.0"
+    },
+    {
+      "id": "minimist-1.2.1",
+      "label": "benign",
+      "score": 85,
+      "grade": "A",
+      "deductions": [
+        "dormant-revival -15"
+      ],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.1"
+    },
+    {
+      "id": "minimist-1.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.2"
+    },
+    {
+      "id": "minimist-1.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.3"
+    },
+    {
+      "id": "minimist-1.2.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.4"
+    },
+    {
+      "id": "minimist-0.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/0.2.1"
+    },
+    {
+      "id": "minimist-1.2.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.5"
+    },
+    {
+      "id": "minimist-1.2.6",
+      "label": "benign",
+      "score": 85,
+      "grade": "A",
+      "deductions": [
+        "dormant-revival -15"
+      ],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.6"
+    },
+    {
+      "id": "minimist-1.2.7",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.7"
+    },
+    {
+      "id": "minimist-0.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/0.2.2"
+    },
+    {
+      "id": "minimist-0.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/0.2.3"
+    },
+    {
+      "id": "minimist-1.2.8",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/1.2.8"
+    },
+    {
+      "id": "minimist-0.2.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/minimist/v/0.2.4"
+    },
+    {
+      "id": "dotenv-8.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/8.3.0"
+    },
+    {
+      "id": "dotenv-8.4.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/8.4.0"
+    },
+    {
+      "id": "dotenv-8.5.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/8.5.0"
+    },
+    {
+      "id": "dotenv-8.5.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/8.5.1"
+    },
+    {
+      "id": "dotenv-8.6.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/8.6.0"
+    },
+    {
+      "id": "dotenv-9.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/9.0.0"
+    },
+    {
+      "id": "dotenv-9.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/9.0.1"
+    },
+    {
+      "id": "dotenv-9.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/9.0.2"
+    },
+    {
+      "id": "dotenv-10.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/10.0.0"
+    },
+    {
+      "id": "dotenv-11.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/11.0.0"
+    },
+    {
+      "id": "dotenv-12.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/12.0.0"
+    },
+    {
+      "id": "dotenv-12.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/12.0.1"
+    },
+    {
+      "id": "dotenv-12.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/12.0.2"
+    },
+    {
+      "id": "dotenv-12.0.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/12.0.3"
+    },
+    {
+      "id": "dotenv-12.0.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/12.0.4"
+    },
+    {
+      "id": "dotenv-13.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/13.0.0"
+    },
+    {
+      "id": "dotenv-13.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/13.0.1"
+    },
+    {
+      "id": "dotenv-14.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.0.0"
+    },
+    {
+      "id": "dotenv-14.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.0.1"
+    },
+    {
+      "id": "dotenv-14.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.1.0"
+    },
+    {
+      "id": "dotenv-14.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.1.1"
+    },
+    {
+      "id": "dotenv-14.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.2.0"
+    },
+    {
+      "id": "dotenv-14.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.3.0"
+    },
+    {
+      "id": "dotenv-14.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.3.1"
+    },
+    {
+      "id": "dotenv-14.3.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/14.3.2"
+    },
+    {
+      "id": "dotenv-15.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/15.0.0"
+    },
+    {
+      "id": "dotenv-15.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/15.0.1"
+    },
+    {
+      "id": "dotenv-16.0.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.0.0"
+    },
+    {
+      "id": "dotenv-16.0.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.0.1"
+    },
+    {
+      "id": "dotenv-16.0.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.0.2"
+    },
+    {
+      "id": "dotenv-16.0.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.0.3"
+    },
+    {
+      "id": "dotenv-16.1.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.1.0"
+    },
+    {
+      "id": "dotenv-16.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.1.1"
+    },
+    {
+      "id": "dotenv-16.1.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.1.2"
+    },
+    {
+      "id": "dotenv-16.1.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.1.3"
+    },
+    {
+      "id": "dotenv-16.1.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.1.4"
+    },
+    {
+      "id": "dotenv-16.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.2.0"
+    },
+    {
+      "id": "dotenv-16.3.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.3.0"
+    },
+    {
+      "id": "dotenv-16.3.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/dotenv/v/16.3.1"
+    },
+    {
+      "id": "moment-2.25.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.25.0"
+    },
+    {
+      "id": "moment-2.25.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.25.1"
+    },
+    {
+      "id": "moment-2.25.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.25.2"
+    },
+    {
+      "id": "moment-2.25.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.25.3"
+    },
+    {
+      "id": "moment-2.26.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.26.0"
+    },
+    {
+      "id": "moment-2.27.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.27.0"
+    },
+    {
+      "id": "moment-2.28.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.28.0"
+    },
+    {
+      "id": "moment-2.29.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.29.0"
+    },
+    {
+      "id": "moment-2.29.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.29.1"
+    },
+    {
+      "id": "moment-2.29.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.29.2"
+    },
+    {
+      "id": "moment-2.29.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.29.3"
+    },
+    {
+      "id": "moment-2.29.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.29.4"
+    },
+    {
+      "id": "moment-2.30.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.30.0"
+    },
+    {
+      "id": "moment-2.30.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/moment/v/2.30.1"
+    },
+    {
+      "id": "glob-7.1.7",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/7.1.7"
+    },
+    {
+      "id": "glob-7.2.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/7.2.0"
+    },
+    {
+      "id": "glob-8.0.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/8.0.1"
+    },
+    {
+      "id": "glob-8.0.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/8.0.2"
+    },
+    {
+      "id": "glob-7.2.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/7.2.2"
+    },
+    {
+      "id": "glob-8.0.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/8.0.3"
+    },
+    {
+      "id": "glob-7.2.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/7.2.3"
+    },
+    {
+      "id": "glob-8.1.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/8.1.0"
+    },
+    {
+      "id": "glob-9.0.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.0.0"
+    },
+    {
+      "id": "glob-9.0.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.0.1"
+    },
+    {
+      "id": "glob-9.0.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.0.2"
+    },
+    {
+      "id": "glob-9.1.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.1.0"
+    },
+    {
+      "id": "glob-9.1.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.1.1"
+    },
+    {
+      "id": "glob-9.1.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.1.2"
+    },
+    {
+      "id": "glob-9.2.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.2.0"
+    },
+    {
+      "id": "glob-9.2.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.2.1"
+    },
+    {
+      "id": "glob-9.3.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.0"
+    },
+    {
+      "id": "glob-9.3.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.1"
+    },
+    {
+      "id": "glob-9.3.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.2"
+    },
+    {
+      "id": "glob-9.3.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.3"
+    },
+    {
+      "id": "glob-9.3.4",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.4"
+    },
+    {
+      "id": "glob-9.3.5",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/9.3.5"
+    },
+    {
+      "id": "glob-10.0.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.0.0"
+    },
+    {
+      "id": "glob-10.1.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.1.0"
+    },
+    {
+      "id": "glob-10.2.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.0"
+    },
+    {
+      "id": "glob-10.2.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.1"
+    },
+    {
+      "id": "glob-10.2.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.2"
+    },
+    {
+      "id": "glob-10.2.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.3"
+    },
+    {
+      "id": "glob-10.2.4",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.4"
+    },
+    {
+      "id": "glob-10.2.5",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.5"
+    },
+    {
+      "id": "glob-10.2.6",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.6"
+    },
+    {
+      "id": "glob-10.2.7",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.2.7"
+    },
+    {
+      "id": "glob-10.3.0",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.0"
+    },
+    {
+      "id": "glob-10.3.1",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.1"
+    },
+    {
+      "id": "glob-10.3.2",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.2"
+    },
+    {
+      "id": "glob-10.3.3",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.3"
+    },
+    {
+      "id": "glob-10.3.4",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.4"
+    },
+    {
+      "id": "glob-10.3.5",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.5"
+    },
+    {
+      "id": "glob-10.3.6",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.6"
+    },
+    {
+      "id": "glob-10.3.7",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.7"
+    },
+    {
+      "id": "glob-10.3.8",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.8"
+    },
+    {
+      "id": "glob-10.3.9",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.9"
+    },
+    {
+      "id": "glob-10.3.10",
+      "label": "benign",
+      "score": 95,
+      "grade": "A",
+      "deductions": [
+        "single-maintainer -5"
+      ],
+      "source": "https://www.npmjs.com/package/glob/v/10.3.10"
+    },
+    {
+      "id": "async-3.1.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.1.1"
+    },
+    {
+      "id": "async-3.2.0",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.0"
+    },
+    {
+      "id": "async-3.2.1",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.1"
+    },
+    {
+      "id": "async-3.2.2",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.2"
+    },
+    {
+      "id": "async-3.2.3",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.3"
+    },
+    {
+      "id": "async-2.6.4",
+      "label": "benign",
+      "score": 80,
+      "grade": "A",
+      "deductions": [
+        "new-publisher -20"
+      ],
+      "source": "https://www.npmjs.com/package/async/v/2.6.4"
+    },
+    {
+      "id": "async-3.2.4",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.4"
+    },
+    {
+      "id": "async-3.2.5",
+      "label": "benign",
+      "score": 100,
+      "grade": "A",
+      "deductions": [],
+      "source": "https://www.npmjs.com/package/async/v/3.2.5"
+    }
+  ]
+}
