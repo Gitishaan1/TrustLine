@@ -1,0 +1,26 @@
+{
+  "bit_for_bit": true,
+  "builders": [
+    "builder-a",
+    "builder-b"
+  ],
+  "config_fields_differing": [],
+  "digests": {
+    "builder-a": "sha256:fbe420bb930965efc150a9c9b2cd4721aea89e0aea159f568aca651e47acef45",
+    "builder-b": "sha256:fbe420bb930965efc150a9c9b2cd4721aea89e0aea159f568aca651e47acef45"
+  },
+  "files_changed": [],
+  "files_identical": 3,
+  "files_only_in": {
+    "builder-a": [],
+    "builder-b": []
+  },
+  "files_total": 3,
+  "layers": {
+    "builder-a": 1,
+    "builder-b": 1
+  },
+  "reproducibility_score": 100.0,
+  "timestamp_only_differences": 0,
+  "verdict": "reproducible"
+}

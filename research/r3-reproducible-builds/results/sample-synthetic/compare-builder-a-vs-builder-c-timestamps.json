@@ -1,0 +1,28 @@
+{
+  "bit_for_bit": false,
+  "builders": [
+    "builder-a",
+    "builder-c-timestamps"
+  ],
+  "config_fields_differing": [
+    "rootfs"
+  ],
+  "digests": {
+    "builder-a": "sha256:fbe420bb930965efc150a9c9b2cd4721aea89e0aea159f568aca651e47acef45",
+    "builder-c-timestamps": "sha256:85e779ea841c04aba6773ab305db47fe465a5d3849c33d4446b1766bc45b96d5"
+  },
+  "files_changed": [],
+  "files_identical": 3,
+  "files_only_in": {
+    "builder-a": [],
+    "builder-c-timestamps": []
+  },
+  "files_total": 3,
+  "layers": {
+    "builder-a": 1,
+    "builder-c-timestamps": 1
+  },
+  "reproducibility_score": 100.0,
+  "timestamp_only_differences": 3,
+  "verdict": "same-files"
+}
