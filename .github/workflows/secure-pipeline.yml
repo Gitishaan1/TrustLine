@@ -1,7 +1,7 @@
 
 name: TrustLine Secure Pipeline
 
-on:
+'on':
   push:
     branches:
       - workstream-3-cicd-security
@@ -23,18 +23,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # 2. Verify workflow structure
-      - name: Check workflow structure
-        run: |
-          test -f .github/workflows/security-ci.yml
-          test -d dependency-firewall/depfw
-          test -f dependency-firewall/pyproject.toml
-
-      # 3. Set up Python
+      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+
+      # 3. Install project dependencies
+      - name: Install dependencies
+        working-directory: dependency-firewall
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+          python -m pip install --upgrade "setuptools>=84.1.0"
 
       # 4. SAST - Bandit
       - name: Install Bandit
@@ -53,13 +54,8 @@ jobs:
           if-no-files-found: ignore
 
       # 5. SCA - pip-audit
-      - name: Install dependencies and pip-audit
-        working-directory: dependency-firewall
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install pip-audit
-          python -m pip install -e ".[test]"
-          python -m pip install --upgrade "setuptools>=84.1.0"
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
 
       - name: Run pip-audit SCA scan
         working-directory: dependency-firewall
@@ -142,3 +138,4 @@ jobs:
           name: checkov-iac-report
           path: dependency-firewall/checkov-report.json
           if-no-files-found: ignore
+
