@@ -93,29 +93,38 @@ jobs:
           path: dependency-firewall/license-report.json
           if-no-files-found: ignore
 
-      # 8. Verify Docker build files
-      - name: Check Docker build files
+      # 8. Verify the actual Dockerfile
+      - name: Verify Dockerfile path and content
+        shell: bash
         run: |
-          echo "Current directory:"
-          pwd
+          DOCKERFILE="$GITHUB_WORKSPACE/dependency-firewall/Dockerfile"
 
-          echo "Repository files:"
-          ls -la
+          echo "Checking Dockerfile:"
+          echo "$DOCKERFILE"
 
-          echo "Dependency firewall files:"
-          ls -la dependency-firewall
+          if [ ! -f "$DOCKERFILE" ]; then
+            echo "ERROR: Dockerfile not found!"
+            exit 1
+          fi
 
           echo "Dockerfile first 10 lines:"
-          test -f dependency-firewall/Dockerfile
-          sed -n '1,10p' dependency-firewall/Dockerfile
+          sed -n '1,10p' "$DOCKERFILE"
 
-      # 9. Container Image Build
+          if grep -q '^name: TrustLine Secure Pipeline' "$DOCKERFILE"; then
+            echo "ERROR: Workflow YAML was found inside the Dockerfile!"
+            exit 1
+          fi
+
+          echo "Dockerfile verification successful."
+
+      # 9. Build Docker image
       - name: Build dependency-firewall image
+        shell: bash
         run: |
           docker build \
-            -f dependency-firewall/Dockerfile \
-            -t trustline-depfw:${{ github.sha }} \
-            dependency-firewall
+            --file "$GITHUB_WORKSPACE/dependency-firewall/Dockerfile" \
+            --tag "trustline-depfw:${GITHUB_SHA}" \
+            "$GITHUB_WORKSPACE/dependency-firewall"
 
       # 10. Container Security Scanning - Trivy
       - name: Run Trivy container scan
