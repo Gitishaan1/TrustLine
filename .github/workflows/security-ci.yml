@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      # SAST - Static Application Security Testing
+      # 1. SAST - Static Application Security Testing
       - name: Install Bandit
         run: python -m pip install bandit
 
@@ -48,7 +48,7 @@ jobs:
           path: bandit-report.json
           if-no-files-found: ignore
 
-      # SCA - Software Composition Analysis
+      # 2. SCA - Software Composition Analysis
       - name: Install project and pip-audit
         run: |
           python -m pip install pip-audit
@@ -66,4 +66,71 @@ jobs:
         with:
           name: pip-audit-sca-report
           path: dependency-firewall/pip-audit-report.json
+          if-no-files-found: ignore
+
+      # 3. Secrets Scanning - Gitleaks
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 4. Licence Scanning - pip-licenses
+      - name: Install pip-licenses
+        run: python -m pip install pip-licenses
+
+      - name: Run licence scan
+        run: pip-licenses --format=json --output-file=license-report.json
+        working-directory: dependency-firewall
+
+      - name: Upload licence report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: licence-scan-report
+          path: dependency-firewall/license-report.json
+          if-no-files-found: ignore
+
+      # 5. Container Image Build
+      - name: Build dependency-firewall image
+        run: |
+          docker build \
+            -f dependency-firewall/Dockerfile \
+            -t trustline-depfw:${{ github.sha }} \
+            dependency-firewall
+
+      # 6. Container Security Scanning - Trivy
+      - name: Run Trivy container scan
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: trustline-depfw:${{ github.sha }}
+          format: json
+          output: trivy-report.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-container-scan-report
+          path: trivy-report.json
+          if-no-files-found: ignore
+
+      # 7. Infrastructure as Code Scanning - Checkov
+      - name: Install Checkov
+        run: python -m pip install checkov
+
+      - name: Run Checkov IaC scan
+        run: |
+          checkov \
+            -d dependency-firewall \
+            --output json > checkov-report.json
+
+      - name: Upload Checkov report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkov-iac-report
+          path: checkov-report.json
           if-no-files-found: ignore
