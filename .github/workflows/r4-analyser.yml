@@ -1,6 +1,7 @@
+
 name: R4 Workflow Analyser
 
-'on':
+on:
   push:
     branches:
       - ws3-dast-integration
