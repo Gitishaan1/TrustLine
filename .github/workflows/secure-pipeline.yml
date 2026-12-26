@@ -1,7 +1,7 @@
 
 name: TrustLine Secure Pipeline
 
-on:
+'on':
   push:
     branches:
       - workstream-3-cicd-security
@@ -25,7 +25,5 @@ jobs:
       - name: Check repository structure
         run: |
           echo "TrustLine security pipeline started"
-          echo "Checking WS3 workflow files"
           test -f .github/workflows/security-ci.yml
           echo "Workflow structure check passed"
-
