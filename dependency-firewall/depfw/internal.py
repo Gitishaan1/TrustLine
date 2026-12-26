@@ -1,3 +1,4 @@
+
 """Internal (private) registry: a plain directory of package files.
 
 Layout:
@@ -52,8 +53,15 @@ class InternalRegistry:
                     continue
                 data = f.read_bytes()
                 meta.versions.setdefault(version, VersionMeta(version=version, published=_mtime(f)))
-                files.append({"filename": f.name, "url": f.as_uri(), "sha256": hashlib.sha256(data).hexdigest(),
-                              "requires_python": None, "yanked": False, "version": version, "path": str(f)})
+                files.append({
+                    "filename": f.name,
+                    "url": f.as_uri(),
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                    "requires_python": None,
+                    "yanked": False,
+                    "version": version,
+                    "path": str(f),
+                })
         return meta, files
 
     def names(self, ecosystem: Ecosystem) -> set[str]:
@@ -83,14 +91,16 @@ class InternalRegistry:
             v = pkg["version"]
             pkg["dist"] = {
                 "tarball": f.name,
-                "shasum": hashlib.sha1(data).hexdigest(),
+                "shasum": hashlib.sha1(data, usedforsecurity=False).hexdigest(),
                 "integrity": "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode(),
             }
             doc["versions"][v] = pkg
             doc["time"][v] = _mtime(f).isoformat()
             meta.versions[v] = VersionMeta(version=v, published=_mtime(f))
         from .versions import newest
-        latest = newest(Ecosystem.NPM, doc["versions"]) or newest(Ecosystem.NPM, doc["versions"], stable_only=False)
+        latest = newest(Ecosystem.NPM, doc["versions"]) or newest(
+            Ecosystem.NPM, doc["versions"], stable_only=False
+        )
         if latest:
             doc["dist-tags"]["latest"] = latest
         return meta, doc
@@ -106,7 +116,10 @@ class InternalRegistry:
         if d.is_dir():
             for info in d.glob("*.info"):
                 data = json.loads(info.read_text())
-                meta.versions[data["Version"]] = VersionMeta(version=data["Version"], published=parse_time(data.get("Time")))
+                meta.versions[data["Version"]] = VersionMeta(
+                    version=data["Version"],
+                    published=parse_time(data.get("Time")),
+                )
         return meta
 
     def go_file(self, module: str, version: str, ext: str) -> Path | None:
