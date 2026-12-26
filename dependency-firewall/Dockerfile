@@ -1,118 +1,46 @@
 
-name: TrustLine Secure Pipeline
+# depfw container image.
+#
+# Supply-chain hardening:
+# - Base image pinned by digest
+# - Dependencies installed with hash verification
+# - Binary-only dependency installation
+# - Runs as an unprivileged user
 
-'on':
-  push:
-    branches:
-      - workstream-3-cicd-security
-  pull_request:
-    branches:
-      - main
-      - workstream-3-cicd-security
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
-permissions:
-  contents: read
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app \
+    DEPFW_POLICY=/app/policy/policy.yaml \
+    DEPFW_INTERNAL_PACKAGES=/app/source-security/internal_packages.txt
 
-jobs:
-  security-check:
-    name: Security Pipeline
-    runs-on: ubuntu-latest
+ARG PIP_INDEX_URL=https://pypi.org/simple/
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+WORKDIR /app
 
-      - name: Check repository structure
-        run: |
-          echo "TrustLine security pipeline started"
-          test -f .github/workflows/security-ci.yml
-          echo "Workflow structure check passed"
+COPY requirements.lock .
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
+RUN pip install --require-hashes --only-binary=:all: --index-url "${PIP_INDEX_URL}" -r requirements.lock
 
-      # SAST - Static Application Security Testing
-      - name: Install Bandit
-        run: python -m pip install bandit
+COPY depfw ./depfw
+COPY policy ./policy
 
-      - name: Run SAST scan
-        run: bandit -r dependency-firewall/depfw -ll -f json -o bandit-report.json
+RUN useradd --system --uid 10001 --no-create-home --home-dir /app depfw \
+ && mkdir -p /app/data /app/internal-registry \
+ && chown depfw /app/data /app/internal-registry
 
-      - name: Upload SAST report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bandit-sast-report
-          path: bandit-report.json
-          if-no-files-found: ignore
+USER 10001
 
-      # SCA - Software Composition Analysis
-      - name: Install project and pip-audit
-        run: |
-          python -m pip install pip-audit
-          python -m pip install -e ".[test]"
-          python -m pip install --upgrade "setuptools>=84.1.0"
-        working-directory: dependency-firewall
+EXPOSE 8100 8101 8102 8103
 
-      - name: Run SCA dependency audit
-        run: pip-audit --format=json --output=pip-audit-report.json
-        working-directory: dependency-firewall
+VOLUME ["/app/data", "/app/internal-registry"]
 
-      - name: Upload SCA report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pip-audit-sca-report
-          path: dependency-firewall/pip-audit-report.json
-          if-no-files-found: ignore
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=4).status == 200 else 1)"]
 
-      # Secrets Scanning - Gitleaks
-      - name: Run Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ENTRYPOINT ["python", "-m", "depfw.cli"]
 
-      # Licence Scanning
-      - name: Install pip-licenses
-        run: python -m pip install pip-licenses
-
-      - name: Run licence scan
-        run: pip-licenses --format=json --output-file=license-report.json
-        working-directory: dependency-firewall
-
-      - name: Upload licence report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: licence-scan-report
-          path: dependency-firewall/license-report.json
-          if-no-files-found: ignore
-
-      # Container Image Build
-      - name: Build TrustLine dependency-firewall image
-        run: |
-          docker build \
-            -f dependency-firewall/Dockerfile \
-            -t trustline-depfw:${{ github.sha }} \
-            dependency-firewall
-
-      # Container Security Scanning - Trivy
-      - name: Run Trivy container scan
-        uses: aquasecurity/trivy-action@0.33.1
-        with:
-          image-ref: trustline-depfw:${{ github.sha }}
-          format: json
-          output: trivy-report.json
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
-
-      - name: Upload Trivy report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: trivy-container-scan-report
-          path: trivy-report.json
-          if-no-files-found: ignore
+CMD ["serve", "--host", "0.0.0.0", "--policy", "/app/policy/policy.yaml"]
