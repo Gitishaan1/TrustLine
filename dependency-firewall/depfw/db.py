@@ -1,3 +1,4 @@
+
 """SQLite state store: quarantine queue, approvals, runtime blocks, artifact index, events.
 
 SQLite is enough here: one firewall instance, low write volume, and the file can
@@ -21,22 +22,22 @@ CREATE TABLE IF NOT EXISTS artifacts (
 CREATE TABLE IF NOT EXISTS quarantine (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ecosystem TEXT, name TEXT, version TEXT,
-    status TEXT,                 -- pending | approved | rejected
-    reasons TEXT,                -- JSON list of findings
+    status TEXT,
+    reasons TEXT,
     trust_score INTEGER,
     created_at TEXT, decided_at TEXT, decided_by TEXT, note TEXT,
     UNIQUE (ecosystem, name, version)
 );
 CREATE TABLE IF NOT EXISTS runtime_deny (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ecosystem TEXT, name TEXT, version TEXT,   -- version '*' = all versions
+    ecosystem TEXT, name TEXT, version TEXT,
     reason TEXT, created_by TEXT, created_at TEXT
 );
-CREATE TABLE IF NOT EXISTS holds (           -- admin quarantine (guide 5.8), e.g. from the kill switch
+CREATE TABLE IF NOT EXISTS holds (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    ecosystem TEXT, name TEXT, version TEXT,   -- version '*' = all versions
+    ecosystem TEXT, name TEXT, version TEXT,
     reason TEXT, created_by TEXT, created_at TEXT,
-    released_by TEXT, released_at TEXT          -- NULL while the hold is active
+    released_by TEXT, released_at TEXT
 );
 CREATE TABLE IF NOT EXISTS capabilities (
     ecosystem TEXT, name TEXT, version TEXT, filename TEXT, report TEXT,
@@ -77,7 +78,7 @@ class Store:
         rows = self._all(sql, args)
         return rows[0] if rows else None
 
-    # ---- artifact index: maps proxy download URLs back to upstream URLs + hashes ----
+    # ---- artifact index -------------------------------------------------
     def put_artifact(self, ecosystem, name, version, filename, upstream_url, sha256=None, integrity=None):
         self._exec(
             "INSERT OR REPLACE INTO artifacts VALUES (?,?,?,?,?,?,?)",
@@ -105,9 +106,9 @@ class Store:
             "SELECT * FROM artifacts WHERE ecosystem=? AND name=? AND version=?", (ecosystem, name, version)
         )
 
-    # ---- quarantine / approval ----------------------------------------------------------
+    # ---- quarantine / approval -----------------------------------------
     def quarantine(self, ecosystem, name, version, reasons: list[dict], trust_score) -> dict:
-        """Add to the queue if new. An existing decision (approved/rejected) is never reset."""
+        """Add to the queue if new. An existing decision is never reset."""
         self._exec(
             "INSERT OR IGNORE INTO quarantine (ecosystem,name,version,status,reasons,trust_score,created_at) "
             "VALUES (?,?,?,?,?,?,?)",
@@ -139,7 +140,7 @@ class Store:
         )
         return self.get_quarantine(qid)
 
-    # ---- runtime deny list (used by incident response / kill switch) --------------------
+    # ---- runtime deny list ---------------------------------------------
     def add_runtime_deny(self, ecosystem, name, version, reason, by) -> int:
         cur = self._exec(
             "INSERT INTO runtime_deny (ecosystem,name,version,reason,created_by,created_at) VALUES (?,?,?,?,?,?)",
@@ -159,7 +160,7 @@ class Store:
             (ecosystem, name, version),
         )
 
-    # ---- admin holds: quarantine / release by purl (guide 5.8) ---------------------------
+    # ---- admin holds ---------------------------------------------------
     def add_hold(self, ecosystem, name, version, reason, by) -> dict:
         """Idempotent: quarantining something already held returns the existing hold."""
         version = version or "*"
@@ -195,10 +196,13 @@ class Store:
         return rows
 
     def list_holds(self, active_only: bool = True) -> list[dict]:
-        where = " WHERE released_at IS NULL" if active_only else ""
-        return self._all(f"SELECT * FROM holds{where} ORDER BY id DESC")
+        if active_only:
+            return self._all(
+                "SELECT * FROM holds WHERE released_at IS NULL ORDER BY id DESC"
+            )
+        return self._all("SELECT * FROM holds ORDER BY id DESC")
 
-    # ---- capability reports (R1): one report per artifact file ---------------------------
+    # ---- capability reports --------------------------------------------
     def put_capabilities(self, ecosystem, name, version, filename, report: dict):
         self._exec(
             "INSERT OR REPLACE INTO capabilities VALUES (?,?,?,?,?)",
@@ -217,7 +221,7 @@ class Store:
         rows = self._all("SELECT DISTINCT version FROM capabilities WHERE ecosystem=? AND name=?", (ecosystem, name))
         return [r["version"] for r in rows]
 
-    # ---- events -------------------------------------------------------------------------
+    # ---- events --------------------------------------------------------
     def add_event(self, type_: str, payload: dict) -> int:
         return self._exec(
             "INSERT INTO events (ts,type,payload) VALUES (?,?,?)", (now_iso(), type_, json.dumps(payload))
@@ -236,7 +240,7 @@ class Store:
             row["payload"] = json.loads(row["payload"])
         return row
 
-    # ---- settings (kill switch) ---------------------------------------------------------
+    # ---- settings ------------------------------------------------------
     def get_setting(self, key, default=None):
         row = self._one("SELECT value FROM settings WHERE key=?", (key,))
         return json.loads(row["value"]) if row else default
