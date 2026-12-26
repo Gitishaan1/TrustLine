@@ -1,1 +1,42 @@
+name: R4 Workflow Analyser
 
+'on':
+  push:
+    branches:
+      - ws3-dast-integration
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-analyser:
+    name: Test R4 Workflow Analyser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install analyser dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r workflow-analyser/requirements.txt
+
+      - name: Run analyser unit tests
+        run: |
+          python -m unittest discover \
+            -s workflow-analyser/tests \
+            -v
+
+      - name: Analyse repository workflows
+        run: |
+          python workflow-analyser/analyser.py .github/workflows
