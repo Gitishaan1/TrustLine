@@ -93,7 +93,23 @@ jobs:
           path: dependency-firewall/license-report.json
           if-no-files-found: ignore
 
-      # 8. Container Image Build
+      # 8. Verify Docker build files
+      - name: Check Docker build files
+        run: |
+          echo "Current directory:"
+          pwd
+
+          echo "Repository files:"
+          ls -la
+
+          echo "Dependency firewall files:"
+          ls -la dependency-firewall
+
+          echo "Dockerfile first 10 lines:"
+          test -f dependency-firewall/Dockerfile
+          sed -n '1,10p' dependency-firewall/Dockerfile
+
+      # 9. Container Image Build
       - name: Build dependency-firewall image
         run: |
           docker build \
@@ -101,7 +117,7 @@ jobs:
             -t trustline-depfw:${{ github.sha }} \
             dependency-firewall
 
-      # 9. Container Security Scanning - Trivy
+      # 10. Container Security Scanning - Trivy
       - name: Run Trivy container scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -120,7 +136,7 @@ jobs:
           path: dependency-firewall/trivy-report.json
           if-no-files-found: ignore
 
-      # 10. Infrastructure as Code Scanning - Checkov
+      # 11. Infrastructure as Code Scanning - Checkov
       - name: Install Checkov
         run: python -m pip install checkov
 
