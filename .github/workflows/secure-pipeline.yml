@@ -1,91 +1,45 @@
 
-name: TrustLine Secure Pipeline
-
-'on':
-  push:
-    branches:
-      - workstream-3-cicd-security
-  pull_request:
-    branches:
-      - main
-      - workstream-3-cicd-security
-
-permissions:
-  contents: read
-
-jobs:
-  security-check:
-    name: Security Pipeline
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Check repository structure
+      # 5. Container Image Build
+      - name: Build dependency-firewall image
         run: |
-          echo "TrustLine security pipeline started"
-          test -f .github/workflows/security-ci.yml
-          echo "Workflow structure check passed"
+          docker build \
+            -f dependency-firewall/Dockerfile \
+            -t trustline-depfw:${{ github.sha }} \
+            dependency-firewall
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      # 6. Container Security Scanning - Trivy
+      - name: Run Trivy container scan
+        uses: aquasecurity/trivy-action@0.33.1
         with:
-          python-version: "3.11"
+          image-ref: trustline-depfw:${{ github.sha }}
+          format: json
+          output: trivy-report.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
-      # SAST - Static Application Security Testing
-      - name: Install Bandit
-        run: python -m pip install bandit
-
-      - name: Run SAST scan
-        run: bandit -r dependency-firewall/depfw -ll -f json -o bandit-report.json
-
-      - name: Upload SAST report
+      - name: Upload Trivy report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bandit-sast-report
-          path: bandit-report.json
+          name: trivy-container-scan-report
+          path: trivy-report.json
           if-no-files-found: ignore
 
-      # SCA - Software Composition Analysis
-      - name: Install project and pip-audit
+      # 7. Infrastructure as Code Scanning - Checkov
+      - name: Install Checkov
+        run: python -m pip install checkov
+
+      - name: Run Checkov IaC scan
         run: |
-          python -m pip install pip-audit
-          python -m pip install -e ".[test]"
-          python -m pip install --upgrade "setuptools>=84.1.0"
-        working-directory: dependency-firewall
+          checkov \
+            -d dependency-firewall \
+            --output json > checkov-report.json
 
-      - name: Run SCA dependency audit
-        run: pip-audit --format=json --output=pip-audit-report.json
-        working-directory: dependency-firewall
-
-      - name: Upload SCA report
+      - name: Upload Checkov report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pip-audit-sca-report
-          path: dependency-firewall/pip-audit-report.json
-          if-no-files-found: ignore
-
-      # Secrets Scanning - Gitleaks
-      - name: Run Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Licence Scanning
-      - name: Install pip-licenses
-        run: python -m pip install pip-licenses
-
-      - name: Run licence scan
-        run: pip-licenses --format=json --output-file=license-report.json
-        working-directory: dependency-firewall
-
-      - name: Upload licence report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: licence-scan-report
-          path: dependency-firewall/license-report.json
+          name: checkov-iac-report
+          path: checkov-report.json
           if-no-files-found: ignore
