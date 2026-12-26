@@ -63,11 +63,21 @@ def _lifespan(fw: Firewall):
 
 def _new_app(title: str, fw: Firewall, cache: proxy.ArtifactCache, lifespan=None, link_prefixes=None) -> FastAPI:
     app = FastAPI(title=title, version="0.2.0", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+
+        return response
+
     app.state.fw = fw
     app.state.cache = cache
     app.state.link_prefixes = link_prefixes or {}
-    return app
 
+    return app
 
 def create_app(policy: Policy | None = None, transport: httpx.AsyncBaseTransport | None = None, db_path=None) -> FastAPI:
     """Single-port mode: every route on one app (/health, /admin, /api, /pypi, /npm, /go)."""
