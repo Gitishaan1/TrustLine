@@ -12,7 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8.0"]
+# httpx2: Starlette's TestClient uses it and warns if only httpx is installed
+test = ["pytest>=8.0", "httpx2>=2.0.0"]
 
 [project.scripts]
 depfw = "depfw.cli:main"

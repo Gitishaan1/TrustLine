@@ -1,0 +1,25 @@
+# -----------------------------------------------------------------------------
+# infra/kind/kind-config.yaml  (WS4) - the lab Kubernetes cluster on a laptop.
+# Used by infra/scripts/cluster-up.sh:
+#   KIND_EXPERIMENTAL_DOCKER_NETWORK=trustline-lab kind create cluster --name trustline --config <this file>
+#
+# * One node only (fits 8 GB of free RAM; the node runs workloads too).
+# * The node joins the Docker network trustline-lab, so inside the cluster
+#   "registry:5000", "rekor:3003" and "control-plane:8000" resolve like
+#   they do for every other lab container.
+# * containerd reads per-registry settings from /etc/containerd/certs.d;
+#   cluster-up.sh writes certs.d/registry:5000/hosts.toml there to tell it the
+#   lab registry speaks plain HTTP (the lab network is private and isolated).
+# Written for kind v0.25 (containerd 1.7). kind >= v0.27 ships containerd 2;
+# see docs/ws4/README.md "Troubleshooting" if you use a newer kind.
+# -----------------------------------------------------------------------------
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.grpc.v1.cri".registry]
+      config_path = "/etc/containerd/certs.d"
+nodes:
+  - role: control-plane
+    labels:
+      trustline.lab/role: lab-node

@@ -1,0 +1,31 @@
+{
+  "bit_for_bit": false,
+  "builders": [
+    "builder-a-tampered",
+    "builder-b"
+  ],
+  "config_fields_differing": [
+    "history",
+    "rootfs"
+  ],
+  "digests": {
+    "builder-a-tampered": "sha256:7902ab736280deeb4d63ceefa3b6c1070d4a732f4da701a6d785ff386b6679a3",
+    "builder-b": "sha256:199b5ea6cd2f87d872642d8c79e4c3445407a0d97aa75df202f75eb16c57cbe8"
+  },
+  "files_changed": [],
+  "files_identical": 7005,
+  "files_only_in": {
+    "builder-a-tampered": [
+      "/opt/trustline-r3/tampered-builder-marker.txt"
+    ],
+    "builder-b": []
+  },
+  "files_total": 7006,
+  "layers": {
+    "builder-a-tampered": 7,
+    "builder-b": 6
+  },
+  "reproducibility_score": 99.99,
+  "timestamp_only_differences": 0,
+  "verdict": "different"
+}

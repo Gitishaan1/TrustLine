@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS runtime_deny (
     ecosystem TEXT, name TEXT, version TEXT,   -- version '*' = all versions
     reason TEXT, created_by TEXT, created_at TEXT
 );
+CREATE TABLE IF NOT EXISTS holds (           -- admin quarantine (guide 5.8), e.g. from the kill switch
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ecosystem TEXT, name TEXT, version TEXT,   -- version '*' = all versions
+    reason TEXT, created_by TEXT, created_at TEXT,
+    released_by TEXT, released_at TEXT          -- NULL while the hold is active
+);
 CREATE TABLE IF NOT EXISTS capabilities (
     ecosystem TEXT, name TEXT, version TEXT, filename TEXT, report TEXT,
     PRIMARY KEY (ecosystem, name, version, filename)
@@ -153,6 +159,45 @@ class Store:
             (ecosystem, name, version),
         )
 
+    # ---- admin holds: quarantine / release by purl (guide 5.8) ---------------------------
+    def add_hold(self, ecosystem, name, version, reason, by) -> dict:
+        """Idempotent: quarantining something already held returns the existing hold."""
+        version = version or "*"
+        existing = self._one(
+            "SELECT * FROM holds WHERE ecosystem=? AND name=? AND version=? AND released_at IS NULL",
+            (ecosystem, name, version),
+        )
+        if existing:
+            return existing
+        cur = self._exec(
+            "INSERT INTO holds (ecosystem,name,version,reason,created_by,created_at) VALUES (?,?,?,?,?,?)",
+            (ecosystem, name, version, reason, by, now_iso()),
+        )
+        return self._one("SELECT * FROM holds WHERE id=?", (cur.lastrowid,))
+
+    def active_hold(self, ecosystem, name, version) -> dict | None:
+        return self._one(
+            "SELECT * FROM holds WHERE ecosystem=? AND name=? AND (version='*' OR version=?) "
+            "AND released_at IS NULL ORDER BY id LIMIT 1",
+            (ecosystem, name, version),
+        )
+
+    def release_holds(self, ecosystem, name, version, by) -> list[dict]:
+        """version None releases every hold on the package; otherwise only that version's."""
+        sql = "SELECT * FROM holds WHERE ecosystem=? AND name=? AND released_at IS NULL"
+        args = [ecosystem, name]
+        if version:
+            sql += " AND version=?"
+            args.append(version)
+        rows = self._all(sql, args)
+        for r in rows:
+            self._exec("UPDATE holds SET released_by=?, released_at=? WHERE id=?", (by, now_iso(), r["id"]))
+        return rows
+
+    def list_holds(self, active_only: bool = True) -> list[dict]:
+        where = " WHERE released_at IS NULL" if active_only else ""
+        return self._all(f"SELECT * FROM holds{where} ORDER BY id DESC")
+
     # ---- capability reports (R1): one report per artifact file ---------------------------
     def put_capabilities(self, ecosystem, name, version, filename, report: dict):
         self._exec(
@@ -183,6 +228,13 @@ class Store:
         for r in rows:
             r["payload"] = json.loads(r["payload"])
         return rows
+
+    def get_event(self, event_id: str) -> dict | None:
+        """Look up one event by its envelope event_id (UUID)."""
+        row = self._one("SELECT * FROM events WHERE json_extract(payload, '$.event_id') = ?", (event_id,))
+        if row:
+            row["payload"] = json.loads(row["payload"])
+        return row
 
     # ---- settings (kill switch) ---------------------------------------------------------
     def get_setting(self, key, default=None):

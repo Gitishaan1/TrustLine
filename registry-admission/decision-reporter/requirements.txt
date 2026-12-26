@@ -1,0 +1,21 @@
+# decision-reporter runtime dependencies, fully pinned (pip freeze of: kubernetes==31.0.0).
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+durationpy==0.12
+google-auth==2.63.7
+idna==3.22
+kubernetes==31.0.0
+oauthlib==4.0.1
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+pycparser==3.12
+python-dateutil==4.0.0
+PyYAML==6.0.5
+requests==2.34.2
+requests-oauthlib==2.0.0
+six==1.17.0
+tzdata==2026.6
+urllib3==2.8.1
+websocket-client==1.9.2

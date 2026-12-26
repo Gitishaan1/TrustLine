@@ -1,0 +1,49 @@
+# Offline tests for the admission rules that do not need the registry.
+# Run:  kyverno test policies/admission/tests      (also: make test-policies)
+# Policy 30 (signatures/attestations) needs a real registry; it is tested on the
+# lab cluster by infra/scripts/admission-smoke-test.sh.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: trustline-admission-offline
+policies:
+  - ../10-require-trustline-registry.yaml
+  - ../20-require-image-digest.yaml
+  - ../40-deny-blocklisted-digests.yaml
+resources:
+  - resources.yaml
+variables: values.yaml
+results:
+  # 10: only registry:5000
+  - policy: trustline-require-registry
+    rule: require-trustline-registry
+    kind: Pod
+    resources: [good-pod, tag-only-pod, blocklisted-pod]
+    result: pass
+  - policy: trustline-require-registry
+    rule: require-trustline-registry
+    kind: Pod
+    resources: [dockerhub-pod, sneaky-init-container-pod]
+    result: fail
+  # 20: digest required
+  - policy: trustline-require-digest
+    rule: require-image-digest
+    kind: Pod
+    resources: [good-pod, sneaky-init-container-pod, blocklisted-pod]
+    result: pass
+  - policy: trustline-require-digest
+    rule: require-image-digest
+    kind: Pod
+    resources: [dockerhub-pod, tag-only-pod]
+    result: fail
+  # 40: blocklist (values.yaml blocks sha256:bbbb...)
+  - policy: trustline-deny-blocklisted
+    rule: deny-blocklisted-digest
+    kind: Pod
+    resources: [good-pod]
+    result: pass
+  - policy: trustline-deny-blocklisted
+    rule: deny-blocklisted-digest
+    kind: Pod
+    resources: [blocklisted-pod]
+    result: fail

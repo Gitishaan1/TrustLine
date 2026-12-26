@@ -19,6 +19,9 @@ data_dir: data                     # sqlite db, events.jsonl, artifact cache
 # (dependency-confusion defence). Matching is by prefix after name normalisation.
 internal:
   registry_dir: internal-registry
+  # Exact internal names from workstream 1 (one name or purl per line). Missing file = warning only.
+  # In the container DEPFW_INTERNAL_PACKAGES points at the mounted copy instead.
+  names_file: ../source-security/internal_packages.txt
   pypi_prefixes: ["vulnmart-"]
   npm_scopes: ["@vulnmart/", "vulnmart-"]
   go_prefixes: ["github.com/vulnmart/", "vulnmart.internal/"]
@@ -45,8 +48,8 @@ capability_diff:                   # R1
 osv:
   enabled: true                    # known vulns lower the trust score; OSV "MAL-" advisories block
 
-events:
-  webhook_url: null                # control plane endpoint; or set DEPFW_WEBHOOK_URL
+# Events go to the control plane at $TRUSTLINE_API_URL (default http://control-plane:8000)
+# when $TRUSTLINE_API_TOKEN is set; see docs/ws2/INTERFACE.md.
 
 # Hard blocks. Approvals cannot override these.
 deny:

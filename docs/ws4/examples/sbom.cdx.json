@@ -1,0 +1,48 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "name": "fastapi",
+      "purl": "pkg:pypi/fastapi@0.95.0",
+      "type": "library",
+      "version": "0.95.0"
+    },
+    {
+      "name": "requests",
+      "purl": "pkg:pypi/requests@2.25.0",
+      "type": "library",
+      "version": "2.25.0"
+    },
+    {
+      "name": "pyyaml",
+      "purl": "pkg:pypi/pyyaml@5.3",
+      "type": "library",
+      "version": "5.3"
+    },
+    {
+      "name": "debian",
+      "type": "operating-system",
+      "version": "12"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "name": "registry:5000/vulnmart/api@sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+      "type": "container",
+      "version": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60"
+    },
+    "timestamp": "2026-12-25T10:30:00Z",
+    "tools": {
+      "components": [
+        {
+          "name": "syft",
+          "type": "application",
+          "version": "1.x"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000001",
+  "specVersion": "1.5",
+  "version": 1
+}

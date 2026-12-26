@@ -1,0 +1,45 @@
+# -----------------------------------------------------------------------------
+# 20-require-image-digest.yaml  (WS4)
+# Guide 5.4: "Images are always identified by their content digest ...
+# Never rely on tags such as latest."
+#
+# A tag (registry:5000/vulnmart/api:9c1e7b3) can be moved to other content.
+# A digest (registry:5000/vulnmart/api@sha256:...) cannot: it IS the content's
+# fingerprint. So every image must be referenced with @sha256:.
+# -----------------------------------------------------------------------------
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: trustline-require-digest
+  annotations:
+    policies.kyverno.io/title: Images must be referenced by digest
+    policies.kyverno.io/category: TrustLine admission rule (guide 5.4)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Every container image must be written as name@sha256:<digest>. Tags alone are refused
+      because they can be moved to a different image (registry tampering, attack 9).
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-image-digest
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      exclude:
+        any:
+          - resources:
+              namespaces: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage", "trustline-system", "trustline-runtime"]
+      validate:
+        message: >-
+          Images must be referenced by digest (registry:5000/<repo>@sha256:<digest>), never by tag alone.
+          Found: {{ request.object.spec.containers[].image | join(', ', @) }}
+        pattern:
+          spec:
+            =(ephemeralContainers):
+              - image: "*@sha256:*"
+            =(initContainers):
+              - image: "*@sha256:*"
+            containers:
+              - image: "*@sha256:*"

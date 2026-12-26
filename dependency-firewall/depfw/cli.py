@@ -1,7 +1,8 @@
 """depfw command line.
 
-  depfw serve [--host 0.0.0.0 --port 8080]           run the proxy + API
-  depfw lockcheck PATH [--policy-url URL] [--format text|json|sarif]   CI gate
+  depfw serve [--host 0.0.0.0]                        lab ports: 8100 admin, 8101 PyPI, 8102 npm, 8103 Go
+  depfw serve --single-port 8100                      everything on one port (local development)
+  depfw lockcheck PATH [--policy-url URL] [--format text|json|sarif|findings]   CI gate
   depfw capscan FILE                                  R1: capabilities of one archive
   depfw capdiff OLD_FILE NEW_FILE                     R1: what changed between two archives
   depfw quarantine [--status pending]                 list the review queue
@@ -11,8 +12,9 @@
   depfw killswitch on|off --reason "..."
   depfw score ECOSYSTEM NAME [--version V]            R7 trust score breakdown
 
-Admin commands talk to the running server ($DEPFW_URL, default http://127.0.0.1:8080)
-with $DEPFW_ADMIN_TOKEN, so every action is attributed and lands in the event log.
+Admin commands talk to the admin API on port 8100 of $DEPFW_URL (the shared lab variable,
+e.g. http://depfw; default http://127.0.0.1) with $DEPFW_ADMIN_TOKEN, so every action is
+attributed and lands in the event log.
 """
 from __future__ import annotations
 
@@ -26,7 +28,8 @@ import httpx
 
 
 def _server() -> str:
-    return os.environ.get("DEPFW_URL", "http://127.0.0.1:8080").rstrip("/")
+    from .config import ADMIN_PORT, service_url
+    return service_url(ADMIN_PORT, default_base="http://127.0.0.1")
 
 
 def _admin_headers() -> dict:
@@ -51,10 +54,22 @@ def _print(obj):
 
 
 def cmd_serve(a):
+    import socket
+
     import uvicorn
-    from .config import load_policy
-    from .server import create_app
-    uvicorn.run(create_app(load_policy(a.policy)), host=a.host, port=a.port)
+
+    from .config import ADMIN_PORT, GO_PORT, NPM_PORT, PYPI_PORT, load_policy
+    from .server import create_app, create_port_router
+    policy = load_policy(a.policy)
+    if a.single_port:
+        uvicorn.run(create_app(policy), host=a.host, port=a.single_port)
+        return
+    # One server process listening on the four contract ports (guide 5.3).
+    ports = (ADMIN_PORT, PYPI_PORT, NPM_PORT, GO_PORT)
+    sockets = [socket.create_server((a.host, port)) for port in ports]
+    print(f"depfw listening on {a.host}: admin {ADMIN_PORT}, PyPI {PYPI_PORT}, npm {NPM_PORT}, Go {GO_PORT}",
+          flush=True)
+    uvicorn.Server(uvicorn.Config(create_port_router(policy), lifespan="on")).run(sockets=sockets)
 
 
 def cmd_lockcheck(a):
@@ -64,6 +79,9 @@ def cmd_lockcheck(a):
         lockfile.check_policy(res, a.policy_url)
     if a.format == "sarif":
         out = json.dumps(lockfile.to_sarif(res), indent=2)
+    elif a.format == "findings":   # common finding format; repo/commit from GitHub Actions if present
+        out = json.dumps(lockfile.to_findings(res, os.environ.get("GITHUB_REPOSITORY"),
+                                              os.environ.get("GITHUB_SHA")), indent=2)
     elif a.format == "json":
         out = json.dumps(lockfile.to_json(res), indent=2)
     else:
@@ -99,16 +117,17 @@ def main(argv=None):
 
     s = sub.add_parser("serve")
     s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=8080)
+    s.add_argument("--single-port", type=int, metavar="PORT",
+                   help="serve everything on one port (/api, /admin, /pypi, /npm, /go) instead of 8100-8103")
     s.add_argument("--policy", default=os.environ.get("DEPFW_POLICY", "policy/policy.yaml"))
     s.set_defaults(fn=cmd_serve)
 
     s = sub.add_parser("lockcheck")
     s.add_argument("path")
-    s.add_argument("--policy-url", help="also evaluate every locked package against this running firewall")
-    s.add_argument("--index", help="allowed pip index URL, e.g. http://firewall:8080/pypi/simple/")
-    s.add_argument("--registry", help="allowed npm registry URL, e.g. http://firewall:8080/npm/")
-    s.add_argument("--format", choices=["text", "json", "sarif"], default="text")
+    s.add_argument("--policy-url", help="also evaluate every locked package against the running firewall admin API, e.g. http://depfw:8100")
+    s.add_argument("--index", help="allowed pip index URL, e.g. http://depfw:8101/simple/")
+    s.add_argument("--registry", help="allowed npm registry URL, e.g. http://depfw:8102/")
+    s.add_argument("--format", choices=["text", "json", "sarif", "findings"], default="text")
     s.add_argument("--fail-on", default="high", choices=["low", "medium", "high", "critical"])
     s.add_argument("-o", "--output")
     s.set_defaults(fn=cmd_lockcheck)

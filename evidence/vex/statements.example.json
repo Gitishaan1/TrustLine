@@ -1,0 +1,10 @@
+{
+  "statements": [
+    {
+      "impact_statement": "VulnMart only calls yaml.safe_load; the unsafe full_load path is never used.",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "status": "not_affected",
+      "vulnerability": "CVE-2020-14343"
+    }
+  ]
+}

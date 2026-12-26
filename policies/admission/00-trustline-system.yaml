@@ -1,0 +1,104 @@
+# -----------------------------------------------------------------------------
+# 00-trustline-system.yaml  (WS4)
+# The namespace that holds TrustLine's own cluster objects:
+#   * ConfigMap trustline-blocklist   digests that must never run (guide 5.8)
+#   * a READ-ONLY service account for the decision-reporter
+# Applied by infra/scripts/cluster-up.sh before the policies.
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: trustline-system
+  labels:
+    app.kubernetes.io/part-of: trustline
+    pod-security.kubernetes.io/enforce: restricted
+---
+# The blocklist. "digests" is a JSON list, e.g. ["sha256:4f2a..."].
+# Never edit by hand: use infra/scripts/block-digest.sh / unblock-digest.sh.
+# "reasons" is a JSON object digest -> why it was blocked (for humans and the dashboard).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trustline-blocklist
+  namespace: trustline-system
+  labels:
+    app.kubernetes.io/part-of: trustline
+data:
+  digests: "[]"
+  reasons: "{}"
+---
+# Kyverno must be able to read the blocklist (policy 40 looks it up on every admission).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: trustline-blocklist-reader
+  namespace: trustline-system
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["trustline-blocklist"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kyverno-reads-trustline-blocklist
+  namespace: trustline-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trustline-blocklist-reader
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno
+  - kind: ServiceAccount
+    name: kyverno-background-controller
+    namespace: kyverno
+  - kind: ServiceAccount
+    name: kyverno-reports-controller
+    namespace: kyverno
+---
+# decision-reporter: may only READ events, pods and policy reports. It cannot change anything.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: decision-reporter
+  namespace: trustline-system
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: decision-reporter-token
+  namespace: trustline-system
+  annotations:
+    kubernetes.io/service-account.name: decision-reporter
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: trustline-decision-reporter
+rules:
+  - apiGroups: [""]
+    resources: ["events", "pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["events.k8s.io"]
+    resources: ["events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["wgpolicyk8s.io"]
+    resources: ["policyreports", "clusterpolicyreports"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: trustline-decision-reporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: trustline-decision-reporter
+subjects:
+  - kind: ServiceAccount
+    name: decision-reporter
+    namespace: trustline-system

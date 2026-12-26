@@ -1,0 +1,4 @@
+# npm through the dependency firewall (lab). Save as .npmrc next to package.json.
+# CI alternative: npm_config_registry=http://depfw:8102/
+registry=http://depfw:8102/
+ignore-scripts=true

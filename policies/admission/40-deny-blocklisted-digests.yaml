@@ -1,0 +1,59 @@
+# -----------------------------------------------------------------------------
+# 40-deny-blocklisted-digests.yaml  (WS4)
+# Admission rule, last part: "... and is not on the blocklist".
+#
+# The blocklist is the ConfigMap trustline-system/trustline-blocklist. Its key
+# "digests" holds a JSON list of image digests. The kill switch (WS6) adds a
+# digest with infra/scripts/block-digest.sh; from that moment no new Pod with
+# that image can start. Kyverno's built-in "images" variable gives the parsed
+# digest of every container, so we just ask: "is any of them in the list?"
+#
+# background: true also re-checks RUNNING Pods, so a blocked image that is
+# already running shows up as "fail" in its PolicyReport (decision-reporter
+# turns that into a policy_decision event; block-digest.sh --evict removes it).
+# -----------------------------------------------------------------------------
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: trustline-deny-blocklisted
+  annotations:
+    policies.kyverno.io/title: Blocklisted image digests may not run
+    policies.kyverno.io/category: TrustLine admission rule (guide 5.4, 5.8)
+    policies.kyverno.io/severity: critical
+    policies.kyverno.io/description: >-
+      Refuses any Pod whose image digest is listed in the ConfigMap
+      trustline-system/trustline-blocklist (managed by block-digest.sh / unblock-digest.sh).
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: deny-blocklisted-digest
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      exclude:
+        any:
+          - resources:
+              namespaces: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage", "trustline-system", "trustline-runtime"]
+      context:
+        - name: blocklist
+          configMap:
+            name: trustline-blocklist
+            namespace: trustline-system
+      validate:
+        message: >-
+          An image digest in this workload is on the TrustLine blocklist (trustline-system/trustline-blocklist).
+          Workload digests: {{ images.containers.*.digest | join(', ', @) }}
+        deny:
+          conditions:
+            any:
+              - key: "{{ images.containers.*.digest || `[]` }}"
+                operator: AnyIn
+                value: "{{ parse_json(blocklist.data.digests) }}"
+              - key: "{{ images.initContainers.*.digest || `[]` }}"
+                operator: AnyIn
+                value: "{{ parse_json(blocklist.data.digests) }}"
+              - key: "{{ images.ephemeralContainers.*.digest || `[]` }}"
+                operator: AnyIn
+                value: "{{ parse_json(blocklist.data.digests) }}"

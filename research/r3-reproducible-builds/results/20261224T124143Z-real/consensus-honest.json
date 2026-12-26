@@ -1,0 +1,13 @@
+{
+  "agreeing_builders": [
+    "builder-a",
+    "builder-b"
+  ],
+  "candidate_digest": "sha256:199b5ea6cd2f87d872642d8c79e4c3445407a0d97aa75df202f75eb16c57cbe8",
+  "digests_seen": [
+    "sha256:199b5ea6cd2f87d872642d8c79e4c3445407a0d97aa75df202f75eb16c57cbe8"
+  ],
+  "disagreeing_builders": [],
+  "required_builders": 2,
+  "result": "pass"
+}

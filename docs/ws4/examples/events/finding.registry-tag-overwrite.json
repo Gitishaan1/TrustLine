@@ -1,0 +1,30 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000017",
+  "event_type": "finding",
+  "payload": {
+    "artifact": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "commit": null,
+    "component": null,
+    "cve": null,
+    "description": "A push tried to point vulnmart/api:9c1e7b3 at a different image. TrustLine tags are immutable, so the push was refused.",
+    "detected_at": "2026-12-25T10:30:00Z",
+    "evidence_ref": "registry-guard log",
+    "ground_truth_id": null,
+    "id": "00000000-0000-4000-8000-000000000016",
+    "location": null,
+    "repo": null,
+    "schema_version": "1.0",
+    "severity": "high",
+    "source": "registry-guard",
+    "title": "Attempt to overwrite an immutable image tag",
+    "type": "policy-violation",
+    "workstream": 4
+  },
+  "producer": "ws4-registry-guard",
+  "schema_version": "1.0",
+  "subject": {
+    "id": "sha256:4f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a604f2a9c1e7b3d5a60",
+    "type": "artifact"
+  },
+  "timestamp": "2026-12-25T10:30:00Z"
+}

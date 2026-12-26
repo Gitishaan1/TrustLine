@@ -1,0 +1,12 @@
+# -----------------------------------------------------------------------------
+# infra/k3s/registries.yaml  (WS4) - k3s version of the registry settings.
+# Copied to /etc/rancher/k3s/registries.yaml by infra/shared-vm/provision.sh
+# on the shared lab VM (k3s instead of kind). Tells k3s's containerd that
+# registry:5000 is the lab registry and speaks plain HTTP.
+# "registry" must resolve on the VM: provision.sh adds it to /etc/hosts
+# (127.0.0.1, because the registry container publishes port 5000 locally).
+# -----------------------------------------------------------------------------
+mirrors:
+  "registry:5000":
+    endpoint:
+      - "http://registry:5000"

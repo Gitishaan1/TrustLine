@@ -1,0 +1,4 @@
+# WS4: generated files stay out of git.
+__pycache__/
+*.pyc
+.pytest_cache/

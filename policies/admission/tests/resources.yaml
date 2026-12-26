@@ -1,0 +1,44 @@
+# Test Pods (never deployed; only used by kyverno test). All images are fake.
+apiVersion: v1
+kind: Pod
+metadata: {name: good-pod, namespace: vulnmart}
+spec:
+  containers:
+    - name: api
+      image: registry:5000/vulnmart/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: dockerhub-pod, namespace: vulnmart}
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: tag-only-pod, namespace: vulnmart}
+spec:
+  containers:
+    - name: api
+      image: registry:5000/vulnmart/api:9c1e7b3
+---
+# Attackers like to hide a foreign image in an init container.
+apiVersion: v1
+kind: Pod
+metadata: {name: sneaky-init-container-pod, namespace: vulnmart}
+spec:
+  initContainers:
+    - name: setup
+      image: docker.io/library/busybox@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  containers:
+    - name: api
+      image: registry:5000/vulnmart/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: blocklisted-pod, namespace: vulnmart}
+spec:
+  containers:
+    - name: api
+      image: registry:5000/vulnmart/api@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

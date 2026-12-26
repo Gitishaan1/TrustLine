@@ -1,0 +1,9 @@
+# Stand-in for the ConfigMap trustline-system/trustline-blocklist during offline tests.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+policies:
+  - name: trustline-deny-blocklisted
+    rules:
+      - name: deny-blocklisted-digest
+        values:
+          blocklist.data.digests: '["sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]'

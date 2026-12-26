@@ -1,9 +1,15 @@
-"""Management API (/api/...). Contract documented in docs/INTERFACES.md.
+"""Admin API, served on port 8100 (guide 5.3). Contract: docs/ws2/INTERFACE.md.
 
-Read endpoints are open inside the lab network. Anything that changes state
-(approve, reject, deny, kill switch) needs `Authorization: Bearer $DEPFW_ADMIN_TOKEN`.
-If DEPFW_ADMIN_TOKEN is not set, state-changing endpoints are disabled entirely
-(secure default), and the CLI can still manage the database directly.
+  GET  /health                              service health (guide 5.7: every service has one)
+  POST /admin/quarantine {purl, reason}     response hook for the kill switch (guide 5.8)
+  POST /admin/release    {purl}             response hook (guide 5.8)
+  GET  /admin/quarantine                    packages currently held by /admin/quarantine
+  /api/...                                  review queue, approvals, blocks, scores, events
+
+Read endpoints are open inside the lab network. Anything that changes state needs
+`Authorization: Bearer $DEPFW_ADMIN_TOKEN`. The two guide 5.8 hooks also accept the
+shared lab token $TRUSTLINE_API_TOKEN, so the kill switch (workstream 6) can call them
+without holding our admin token. With no token configured, state changes are refused.
 """
 from __future__ import annotations
 
@@ -16,9 +22,12 @@ from pydantic import BaseModel, Field
 from . import trust
 from .firewall import Firewall
 from .models import Ecosystem
+from .purl import PurlError, parse_purl
 from .upstream import UpstreamError
 
 router = APIRouter(prefix="/api")
+admin_router = APIRouter(prefix="/admin")
+health_router = APIRouter()
 
 
 def fw(request: Request) -> Firewall:
@@ -34,6 +43,18 @@ def require_admin(authorization: str = Header(default=""), x_depfw_user: str = H
     if not hmac.compare_digest(supplied.encode(), token.encode()):
         raise HTTPException(401, "invalid admin token")
     return x_depfw_user or "admin"
+
+
+def require_hook_token(authorization: str = Header(default=""), x_depfw_user: str = Header(default="")) -> str:
+    """For the guide 5.8 hooks: our admin token or the shared lab token."""
+    tokens = {"admin": os.environ.get("DEPFW_ADMIN_TOKEN"), "platform": os.environ.get("TRUSTLINE_API_TOKEN")}
+    if not any(tokens.values()):
+        raise HTTPException(403, "admin API disabled: neither DEPFW_ADMIN_TOKEN nor TRUSTLINE_API_TOKEN is set")
+    supplied = authorization.removeprefix("Bearer ").strip().encode()
+    for who, token in tokens.items():
+        if token and hmac.compare_digest(supplied, token.encode()):
+            return x_depfw_user or who
+    raise HTTPException(401, "invalid token")
 
 
 class DecisionBody(BaseModel):
@@ -66,11 +87,57 @@ class CapDiffBody(BaseModel):
     new: str
 
 
-@router.get("/health")
+class HoldBody(BaseModel):
+    purl: str = Field(examples=["pkg:npm/lodash@4.17.20"])
+    reason: str = Field(min_length=1, max_length=1000)
+
+
+class ReleaseBody(BaseModel):
+    purl: str
+
+
+@health_router.get("/health")
 async def health(request: Request):
     f = fw(request)
-    return {"status": "ok", "mode": f.policy.mode, "killswitch": f.killswitch(),
-            "pending_quarantine": len(f.store.list_quarantine("pending"))}
+    return {"status": "ok", "service": "depfw", "mode": f.policy.mode, "killswitch": f.killswitch(),
+            "pending_quarantine": len(f.store.list_quarantine("pending")),
+            "admin_holds": len(f.store.list_holds())}
+
+
+# ---------------------------------------------------------------- guide 5.8 response hooks
+def _purl(value: str):
+    try:
+        return parse_purl(value)
+    except PurlError as e:
+        raise HTTPException(422, f"invalid purl: {e}")
+
+
+@admin_router.post("/quarantine")
+async def admin_quarantine(body: HoldBody, request: Request, user: str = Depends(require_hook_token)):
+    """Stop serving a package (every version, or the one in the purl) and list it for review."""
+    eco, name, version = _purl(body.purl)
+    f = fw(request)
+    hold = f.store.add_hold(eco.value, name, version, body.reason, user)
+    f.events.manual_decision(eco, name, version, "quarantine", "admin-quarantine", body.reason, user)
+    return {"status": "quarantined", "purl": body.purl, "hold": hold}
+
+
+@admin_router.post("/release")
+async def admin_release(body: ReleaseBody, request: Request, user: str = Depends(require_hook_token)):
+    """Lift admin holds. A purl without version lifts every hold on the package.
+    Normal policy checks still apply afterwards: release is not an approval."""
+    eco, name, version = _purl(body.purl)
+    f = fw(request)
+    released = f.store.release_holds(eco.value, name, version, user)
+    if released:
+        f.events.manual_decision(eco, name, version, "allow", "admin-release",
+                                 "admin quarantine lifted; normal policy checks apply again", user)
+    return {"status": "released" if released else "not-held", "purl": body.purl, "released": released}
+
+
+@admin_router.get("/quarantine")
+async def admin_holds(request: Request, include_released: bool = False):
+    return fw(request).store.list_holds(active_only=not include_released)
 
 
 @router.get("/evaluate")
@@ -114,7 +181,9 @@ def _decide(request: Request, qid: int, status: str, user: str, note: str):
     if q["status"] != "pending":
         raise HTTPException(409, f"entry already {q['status']} by {q['decided_by']}")
     q = f.store.decide(qid, status, user, note)
-    f.events.emit(f"package.{status}", "info", {"quarantine": q, "by": user})
+    f.events.manual_decision(Ecosystem(q["ecosystem"]), q["name"], q["version"],
+                             "allow" if status == "approved" else "block",
+                             "manual-approval" if status == "approved" else "manual-rejection", note, user)
     return q
 
 
@@ -135,7 +204,7 @@ async def pre_approve(body: ApproveBody, request: Request, user: str = Depends(r
     q = f.store.quarantine(body.ecosystem.value, body.name, body.version, [{"check": "manual", "message": body.note}], None)
     if q["status"] == "pending":
         q = f.store.decide(q["id"], "approved", user, body.note)
-    f.events.emit("package.approved", "info", {"quarantine": q, "by": user})
+    f.events.manual_decision(body.ecosystem, body.name, body.version, "allow", "manual-approval", body.note, user)
     return q
 
 
@@ -152,16 +221,19 @@ async def add_deny(body: DenyBody, request: Request, user: str = Depends(require
     from .config import normalize_name
     rid = f.store.add_runtime_deny(body.ecosystem.value, normalize_name(body.ecosystem, body.name),
                                    body.version, body.reason, user)
-    f.events.emit("package.denied", "high", {"ecosystem": body.ecosystem.value, "name": body.name,
-                                             "version": body.version, "reason": body.reason, "by": user, "deny_id": rid})
+    f.events.manual_decision(body.ecosystem, body.name, body.version, "block", "runtime-deny", body.reason, user)
     return {"id": rid}
 
 
 @router.delete("/deny/{rid}")
 async def remove_deny(rid: int, request: Request, user: str = Depends(require_admin)):
     f = fw(request)
+    entry = next((d for d in f.store.list_runtime_deny() if d["id"] == rid), None)
+    if entry is None:
+        raise HTTPException(404, "no such deny entry")
     f.store.remove_runtime_deny(rid)
-    f.events.emit("package.undenied", "info", {"deny_id": rid, "by": user})
+    f.events.manual_decision(Ecosystem(entry["ecosystem"]), entry["name"], entry["version"], "allow",
+                             "runtime-deny-removed", f"deny #{rid} removed; normal policy checks apply again", user)
     return {"removed": rid}
 
 
@@ -171,7 +243,8 @@ async def killswitch(body: KillSwitchBody, request: Request, user: str = Depends
     f = fw(request)
     state = {"enabled": body.enabled, "reason": body.reason, "by": user}
     f.store.set_setting("killswitch", state)
-    f.events.emit("killswitch." + ("enabled" if body.enabled else "disabled"), "critical" if body.enabled else "info", state)
+    # firewall-wide state, not about one package: kept in our own log only
+    f.events.emit("firewall_state", "depfw", {"killswitch": state}, subject_type="service")
     return state
 
 
@@ -192,6 +265,15 @@ async def capdiff(body: CapDiffBody, request: Request):
 @router.get("/events")
 async def events(request: Request, since: int = 0, limit: int = 500):
     return fw(request).store.events_since(since, min(limit, 5000))
+
+
+@router.get("/events/{event_id}")
+async def event_by_id(event_id: str, request: Request):
+    """Target of a finding's evidence_ref: the stored event including its raw evidence."""
+    e = fw(request).store.get_event(event_id)
+    if not e:
+        raise HTTPException(404, "no such event")
+    return e
 
 
 @router.get("/stats")

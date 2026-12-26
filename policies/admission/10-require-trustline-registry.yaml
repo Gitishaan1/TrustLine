@@ -1,0 +1,46 @@
+# -----------------------------------------------------------------------------
+# 10-require-trustline-registry.yaml  (WS4)
+# Admission rule, part 1: "an image runs only if it comes from our registry".
+#
+# Kyverno checks every Pod (and, through "autogen", every Deployment,
+# StatefulSet, Job ... that would create Pods). All containers, init
+# containers and ephemeral (debug) containers must use registry:5000/...
+# The =( ) around a field means "if this field exists, it must match".
+# -----------------------------------------------------------------------------
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: trustline-require-registry
+  annotations:
+    policies.kyverno.io/title: Images must come from the TrustLine registry
+    policies.kyverno.io/category: TrustLine admission rule (guide 5.4)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Only images stored in the private TrustLine registry (registry:5000) may run.
+      Images from Docker Hub or any other registry are rejected.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-trustline-registry
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      exclude:
+        any:
+          - resources:
+              # Cluster plumbing and TrustLine's own controllers (see docs/ws4/ATTACK_SURFACE.md).
+              namespaces: ["kube-system", "kube-public", "kube-node-lease", "kyverno", "local-path-storage", "trustline-system", "trustline-runtime"]
+      validate:
+        message: >-
+          Only images from the TrustLine registry (registry:5000/...) may run.
+          Found: {{ request.object.spec.containers[].image | join(', ', @) }}
+        pattern:
+          spec:
+            =(ephemeralContainers):
+              - image: "registry:5000/*"
+            =(initContainers):
+              - image: "registry:5000/*"
+            containers:
+              - image: "registry:5000/*"
