@@ -103,7 +103,7 @@ jobs:
 
       # 9. Container Security Scanning - Trivy
       - name: Run Trivy container scan
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: trustline-depfw:${{ github.sha }}
           format: json
@@ -138,4 +138,3 @@ jobs:
           name: checkov-iac-report
           path: dependency-firewall/checkov-report.json
           if-no-files-found: ignore
-
