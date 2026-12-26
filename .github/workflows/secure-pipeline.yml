@@ -24,7 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # Gitleaks needs the full history to scan a commit range
+          fetch-depth: 0
 
       # 2. Set up Python
       - name: Set up Python
@@ -96,21 +96,17 @@ jobs:
           path: dependency-firewall/license-report.json
           if-no-files-found: ignore
 
-      # 8. Verify the actual Dockerfile
+      # 8. Verify Dockerfile
       - name: Verify Dockerfile path and content
         shell: bash
         run: |
           DOCKERFILE="$GITHUB_WORKSPACE/dependency-firewall/Dockerfile"
-
-          echo "Checking Dockerfile:"
-          echo "$DOCKERFILE"
 
           if [ ! -f "$DOCKERFILE" ]; then
             echo "ERROR: Dockerfile not found!"
             exit 1
           fi
 
-          echo "Dockerfile first 10 lines:"
           sed -n '1,10p' "$DOCKERFILE"
 
           if grep -q '^name: TrustLine Secure Pipeline' "$DOCKERFILE"; then
@@ -129,7 +125,63 @@ jobs:
             --tag "trustline-depfw:${GITHUB_SHA}" \
             "$GITHUB_WORKSPACE/dependency-firewall"
 
-      # 10. Container Security Scanning - Trivy
+      # 10. Start application for DAST
+      - name: Start dependency-firewall for DAST
+        run: |
+          docker run -d \
+            --name depfw-dast \
+            -e DEPFW_ADMIN_TOKEN=ci-dast-test-token \
+            -p 8100:8100 \
+            -p 8101:8101 \
+            -p 8102:8102 \
+            -p 8103:8103 \
+            trustline-depfw:${{ github.sha }}
+
+      # 11. Wait for application health
+      - name: Wait for dependency-firewall
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8100/health; then
+              echo "Dependency Firewall is healthy."
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "ERROR: Dependency Firewall did not start."
+          docker logs depfw-dast
+          exit 1
+
+      # 12. DAST - OWASP ZAP Baseline Scan
+      - name: Run OWASP ZAP Baseline Scan
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t http://127.0.0.1:8100/docs \
+            -r /zap/wrk/zap-dast-report.html \
+            -J /zap/wrk/zap-dast-report.json \
+            -I
+
+      # 13. Upload DAST report
+      - name: Upload DAST report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-zap-dast-report
+          path: |
+            zap-dast-report.html
+            zap-dast-report.json
+          if-no-files-found: ignore
+
+      # 14. Stop DAST container
+      - name: Stop DAST container
+        if: always()
+        run: docker rm -f depfw-dast || true
+
+      # 15. Container Security Scanning - Trivy
       - name: Run Trivy container scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -148,7 +200,7 @@ jobs:
           path: dependency-firewall/trivy-report.json
           if-no-files-found: ignore
 
-      # 11. Infrastructure as Code Scanning - Checkov
+      # 16. Infrastructure as Code Scanning - Checkov
       - name: Install Checkov
         run: python -m pip install checkov
 
