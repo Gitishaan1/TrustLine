@@ -1,0 +1,25 @@
+# Policy for running WS2's firewall against the FAKE public registry (lab / test only).
+# Everything else keeps WS2's defaults. Never point a policy like this at real registries
+# when running attacks.
+mode: enforce
+upstreams:
+  pypi_simple: http://127.0.0.1:9100/simple
+  pypi_json: http://127.0.0.1:9100/pypi
+  npm: http://127.0.0.1:9100/npm
+  go: http://127.0.0.1:9100/go
+  osv: http://127.0.0.1:9100/osv
+data_dir: /tmp/attack-lab-depfw-data
+internal:
+  registry_dir: /tmp/attack-lab-depfw-internal
+  pypi_prefixes: ["vulnmart-"]
+  npm_scopes: ["@vulnmart/", "vulnmart-"]
+  go_prefixes: ["github.com/vulnmart/"]
+cooldown:
+  days: 7
+typosquat:
+  enabled: true
+  action: quarantine
+capability_diff:
+  enabled: true
+osv:
+  enabled: false
