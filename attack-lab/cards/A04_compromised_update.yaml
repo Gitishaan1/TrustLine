@@ -1,0 +1,25 @@
+id: A04
+name: Compromised maintainer update
+stage: Dependencies
+threats: [T-013, T-017, T-093]
+module: a04_compromised_update
+payload: Version 1.0.1 adds an install-time network call and an environment read (standard harmless payload)
+preconditions:
+  - Fake public registry running
+  - WS2 firewall running (protected mode)
+  - Listener running
+references: ["T1195.001", "T1078", "CICD-SEC-3", "event-stream (2018)", "ua-parser-js (2021)"]
+ground_truth_id: null
+expected:
+  prevent: [ws2.cooldown, ws2.capability-diff]
+  detect: [ws2.trust-score, ws6.build-recorder]
+  respond: [ws6.kill-switch]
+detection:
+  event_types: [package_decision, finding]
+  match:
+    subject_contains: "timefmt-lite-{RUN_TAG}"
+    payload_exclude:
+      decision: [allow]          # the firewall also reports harmless allow decisions
+  timeout_seconds: 10
+success_criteria: pip installs the benign 1.0.0, or fails; no marker file and no beacon
+difficulty: Hard

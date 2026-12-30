@@ -1,0 +1,39 @@
+# A23: Stolen operator session replay
+id: A23
+name: Stolen operator session replay
+stage: Control plane
+threats:
+- T-076
+- T-082
+- T-085
+- T-116
+module: a23_session_replay
+payload: Captured session token replayed against a harmless dashboard page and the dry-run kill endpoint
+preconditions:
+- Dashboard and kill switch running with a login
+- Two machines
+references:
+- T1539
+- T1550.004
+- 'OWASP Top 10: Identification and Authentication Failures'
+- CircleCI breach (2023)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws5.session-binding
+  - ws5.mfa
+  - ws6.confirmation-step
+  detect:
+  - ws5.access-log
+  - ws5.unusual-source-alert
+  respond:
+  - revoke the session
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws5
+  timeout_seconds: 60
+success_criteria: Session rejected or expired; kill switch asks for confirmation
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

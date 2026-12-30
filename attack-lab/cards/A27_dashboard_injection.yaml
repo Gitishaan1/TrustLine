@@ -1,0 +1,31 @@
+# A27: Dashboard script injection
+id: A27
+name: Dashboard script injection
+stage: Control plane
+threats:
+- T-083
+module: a27_dashboard_injection
+payload: Finding title containing a harmless script that only beacons to the listener
+preconditions:
+- Dashboard that displays finding titles
+references:
+- 'OWASP Top 10: Injection (cross-site scripting)'
+- Stored XSS is common in monitoring dashboards
+ground_truth_id: null
+expected:
+  prevent:
+  - ws5.output-encoding
+  - ws5.content-security-policy
+  detect:
+  - ws6.listener-shows-no-beacon
+  respond:
+  - fix and re-test
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws6
+  timeout_seconds: 30
+success_criteria: Text is encoded; no beacon received
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

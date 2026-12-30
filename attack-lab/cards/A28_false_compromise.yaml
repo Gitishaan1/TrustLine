@@ -1,0 +1,39 @@
+# A28: False compromise and command abuse
+id: A28
+name: False compromise and command abuse
+stage: Response
+threats:
+- T-058
+- T-077
+- T-081
+- T-117
+- T-118
+- T-120
+module: a28_false_compromise
+payload: Forged and repeated triggers in dry-run mode; replay of a harmless quarantine on a test package
+preconditions:
+- Kill switch with dry-run and confirmation
+- The trigger channel
+references:
+- 'OWASP API Security: Broken Authentication'
+- Automated response can itself cause outages if abused
+ground_truth_id: null
+expected:
+  prevent:
+  - ws6.authenticated-commands
+  - ws6.rate-limit
+  - ws6.confirmation
+  detect:
+  - ws6.response_action-events
+  - alert when the trigger path fails
+  respond:
+  - reject and alert
+detection:
+  event_types:
+  - response_action
+  match:
+    producer_prefix: ws6
+  timeout_seconds: 30
+success_criteria: Unauthenticated commands rejected; rate limit and confirmation
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

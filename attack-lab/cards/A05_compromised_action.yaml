@@ -1,0 +1,35 @@
+# A05: Compromised action (moved tag)
+id: A05
+name: Compromised action (moved tag)
+stage: Build
+threats:
+- T-006
+module: a05_compromised_action
+payload: Action version that writes the marker and beacons
+preconditions:
+- Private test repo and runner
+- Small action repository with two versions
+references:
+- T1195.002
+- CICD-SEC-3
+- CICD-SEC-8
+- tj-actions/changed-files (2025)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws3.sha-pinning
+  detect:
+  - ws3.workflow-analyser
+  - ws6.build-recorder
+  respond:
+  - ws3.fix-pr
+  - ws6.kill-switch
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws3
+  timeout_seconds: 120
+success_criteria: Pinning stops the moved tag, or the analyser flags the unpinned use
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

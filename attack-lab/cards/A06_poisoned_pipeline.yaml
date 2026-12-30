@@ -1,0 +1,36 @@
+# A06: Poisoned pipeline execution
+id: A06
+name: Poisoned pipeline execution
+stage: Build
+threats:
+- T-010
+- T-029
+- T-095
+- T-097
+module: a06_poisoned_pipeline
+payload: Pull request title that writes the marker
+preconditions:
+- Private test repo with a workflow using a risky trigger and untrusted input in a shell step
+references:
+- T1195.002
+- T1059
+- CICD-SEC-4
+- GitHub Security Lab research on pwn requests
+ground_truth_id: null
+expected:
+  prevent:
+  - ws3.least-privilege-and-trigger-rules
+  detect:
+  - ws3.workflow-analyser
+  - ws6.build-recorder
+  respond:
+  - ws3.fix-pr
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws3
+  timeout_seconds: 120
+success_criteria: Hardened workflow blocks it or the analyser flags it
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

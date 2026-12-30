@@ -1,0 +1,40 @@
+# A22: Developer PC tampering
+id: A22
+name: Developer PC tampering
+stage: Source
+threats:
+- T-002
+- T-004
+- T-088
+module: a22_dev_pc_tampering
+payload: Lockfile hash edit committed with hooks skipped; reads a fake token file
+preconditions:
+- Test clone with pre-commit hooks
+- Fake token file
+- CI running
+references:
+- T1078
+- T1552.001
+- CICD-SEC-1
+- CICD-SEC-6
+- CircleCI breach (2023)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws1.branch-protection
+  - ws3.lockfile-check
+  detect:
+  - ws3.ci-failure
+  - ws1.posture-checker
+  respond:
+  - revert
+  - rotate token
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws3
+  timeout_seconds: 120
+success_criteria: CI re-check catches it; review required
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

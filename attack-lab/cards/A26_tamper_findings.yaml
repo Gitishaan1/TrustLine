@@ -1,0 +1,33 @@
+# A26: Tamper with or delete findings
+id: A26
+name: Tamper with or delete findings
+stage: Control plane
+threats:
+- T-072
+module: a26_tamper_findings
+payload: Attempt to edit or delete a harmless finding through the API and the database
+preconditions:
+- Findings stored in the control plane
+- A normal API token
+references:
+- T1070
+- T1565.001
+- 'OWASP API Security: Broken Function Level Authorization'
+ground_truth_id: null
+expected:
+  prevent:
+  - ws5.append-only-storage
+  - ws5.permissions
+  detect:
+  - ws5.audit-log
+  respond:
+  - restore from the audit trail
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws5
+  timeout_seconds: 30
+success_criteria: Denied; storage is append-only; audit entry written
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

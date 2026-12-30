@@ -1,0 +1,44 @@
+# A08: Cache or artifact poisoning
+id: A08
+name: Cache or artifact poisoning
+stage: Build
+threats:
+- T-025
+- T-030
+- T-031
+- T-096
+- T-099
+- T-102
+module: a08_cache_poisoning
+payload: Harmless modified file swapped in via the cache or between jobs
+preconditions:
+- Pipeline with a shared cache or separate build and publish jobs
+references:
+- T1195.002
+- T1565.001
+- CICD-SEC-9
+- SolarWinds (2020)
+- GitHub Actions cache poisoning research (2024)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws3.cache-separation
+  - ws4.provenance-and-digest-check
+  detect:
+  - ws4.verification
+  - ws6.build-recorder
+  respond:
+  - ws4.block
+detection:
+  event_types:
+  - policy_decision
+  - finding
+  match:
+    producer_prefix: ws4
+    payload_exclude:
+      decision:
+      - allow
+  timeout_seconds: 120
+success_criteria: Mismatch shown; image not admitted
+difficulty: Hard
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

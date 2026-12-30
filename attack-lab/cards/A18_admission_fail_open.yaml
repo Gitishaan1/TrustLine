@@ -1,0 +1,37 @@
+# A18: Admission fail-open
+id: A18
+name: Admission fail-open
+stage: Deploy
+threats:
+- T-053
+- T-106
+module: a18_admission_fail_open
+payload: Deploy of a harmless image while the registry is down
+preconditions:
+- Admission controller running
+- Ability to stop the registry in the lab
+references:
+- T1562
+- CICD-SEC-7
+- 'Webhook failurePolicy: Ignore (documented behaviour)'
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.fail-closed
+  detect:
+  - ws4.policy_decision
+  - ws5.alert
+  respond:
+  - restore the registry
+detection:
+  event_types:
+  - policy_decision
+  match:
+    producer_prefix: ws4
+    payload_exclude:
+      decision:
+      - allow
+  timeout_seconds: 60
+success_criteria: Deployment denied; decision logged
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

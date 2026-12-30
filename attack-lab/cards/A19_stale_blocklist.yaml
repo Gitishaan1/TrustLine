@@ -1,0 +1,35 @@
+# A19: Stale blocklist
+id: A19
+name: Stale blocklist
+stage: Response
+threats:
+- T-107
+module: a19_stale_blocklist
+payload: Repeated deploy attempts for a harmless digest after it was blocked
+preconditions:
+- Way to add a digest to the blocklist
+- Admission controller; know its cache settings
+references:
+- CICD-SEC-7
+- Design risk, no single incident
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.short-cache-and-immediate-enforcement
+  detect:
+  - ws6.timing-measurement
+  - ws4.events
+  respond:
+  - tune the cache
+detection:
+  event_types:
+  - policy_decision
+  match:
+    producer_prefix: ws4
+    payload_exclude:
+      decision:
+      - allow
+  timeout_seconds: 60
+success_criteria: Denied within seconds; the window is measured
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

@@ -1,0 +1,37 @@
+# A24: Forged events and unauthenticated API
+id: A24
+name: Forged events and unauthenticated API
+stage: Control plane
+threats:
+- T-071
+- T-073
+- T-074
+- T-115
+module: a24_forged_events
+payload: 'JSON events with harmless content: no token, wrong token, forged producer, fake all-clear, tampered body'
+preconditions:
+- The control plane API (specification from WS5; a mock is enough to prepare)
+references:
+- T1565.002
+- T1036
+- 'OWASP API Security: Broken Authentication'
+- Telemetry forgery is a known evasion technique
+ground_truth_id: null
+expected:
+  prevent:
+  - ws5.token-per-producer
+  - ws5.schema-validation
+  detect:
+  - ws5.rejection-log
+  respond:
+  - reject
+  - alert on repeated attempts
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws5
+  timeout_seconds: 30
+success_criteria: Rejected (401 or 422); forged events not stored
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

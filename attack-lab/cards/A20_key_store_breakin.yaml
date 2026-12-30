@@ -1,0 +1,36 @@
+# A20: Key store break-in
+id: A20
+name: Key store break-in
+stage: Artifact
+threats:
+- T-037
+- T-038
+- T-039
+module: a20_key_store_breakin
+payload: Attempt to read the lab key and to request a signature for a harmless digest from another identity
+preconditions:
+- Key store or key secret in the lab
+- Two separate job identities
+references:
+- T1552.004
+- T1553.002
+- CICD-SEC-6
+- Storm-0558 (2023)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.access-control
+  detect:
+  - ws4.key-access-log
+  - ws4.transparency-log
+  respond:
+  - rotate the key
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws4
+  timeout_seconds: 60
+success_criteria: Denied and logged; only the evidence step can sign
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

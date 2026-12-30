@@ -1,0 +1,43 @@
+# A17: Admission policy and blocklist tampering
+id: A17
+name: Admission policy and blocklist tampering
+stage: Deploy
+threats:
+- T-051
+- T-052
+- T-057
+- T-121
+module: a17_policy_tampering
+payload: Attempted policy edit adding an exempt namespace; harmless marker pod
+preconditions:
+- Cluster with admission policies and a blocklist
+- A low-privilege lab identity
+references:
+- T1562
+- CICD-SEC-5
+- CICD-SEC-7
+- Loose permissions and exempt namespaces are a common audit finding
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.access-control
+  - ws4.review-rules
+  detect:
+  - ws4.audit-log
+  - ws4.policy_decision
+  respond:
+  - revert policy
+  - alert
+detection:
+  event_types:
+  - policy_decision
+  - finding
+  match:
+    producer_prefix: ws4
+    payload_exclude:
+      decision:
+      - allow
+  timeout_seconds: 60
+success_criteria: Access control denies it; changes need review
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

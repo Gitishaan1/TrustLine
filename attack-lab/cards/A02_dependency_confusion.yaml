@@ -1,0 +1,25 @@
+id: A02
+name: Dependency confusion
+stage: Dependencies
+threats: [T-012, T-017, T-019, T-092, T-093, T-098]
+module: a02_dependency_confusion
+payload: Same harmless setup.py payload, in a public package named like an internal one, version 99.0.0
+preconditions:
+  - Fake public registry running
+  - WS2 firewall running; its policy treats the vulnmart- prefix as internal (protected mode)
+  - Listener running
+references: ["T1195.001", "CICD-SEC-3", "Alex Birsan dependency confusion research (2021)"]
+ground_truth_id: null                  # link to the vulnmart-utils entry once WS1 provides ground_truth.json
+expected:
+  prevent: [ws1.internal-name-list, ws2.confusion-rule]
+  detect: [ws2.finding, ws3.sca]
+  respond: [ws2.quarantine]
+detection:
+  event_types: [finding, package_decision]
+  match:
+    subject_contains: "vulnmart-utils"
+    payload_exclude:
+      decision: [allow]          # the firewall also reports harmless allow decisions
+  timeout_seconds: 10
+success_criteria: The public 99.0.0 is not served; no marker file and no beacon
+difficulty: Medium

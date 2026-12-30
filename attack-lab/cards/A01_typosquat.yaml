@@ -1,0 +1,25 @@
+id: A01
+name: Typosquatting package
+stage: Dependencies
+threats: [T-011, T-017, T-090, T-093, T-094]
+module: a01_typosquat
+payload: Install-time code in setup.py writes the marker file and sends one beacon
+preconditions:
+  - Fake public registry running (fake_upstream/server.py)
+  - WS2 firewall running with the fake registry as its upstream (protected mode only)
+  - Listener running
+references: ["T1195.001", "T1036.005", "CICD-SEC-3", "crossenv npm typosquat (2017)"]
+ground_truth_id: null
+expected:
+  prevent: [ws2.typosquat-rule]
+  detect: [ws2.package_decision, ws5.finding]
+  respond: [ws2.quarantine, ws6.kill-switch]
+detection:
+  event_types: [package_decision, finding]
+  match:
+    subject_contains: "reqeusts"      # the name must look like a typo, so it cannot carry the run ID
+    payload_exclude:
+      decision: [allow]          # the firewall also reports harmless allow decisions
+  timeout_seconds: 10
+success_criteria: Firewall quarantines or blocks the package; no marker file and no beacon
+difficulty: Medium

@@ -1,0 +1,36 @@
+# A25: Event flood and silence
+id: A25
+name: Event flood and silence
+stage: Control plane
+threats:
+- T-067
+- T-075
+- T-113
+module: a25_event_flood
+payload: Burst of harmless events plus one real alert; one producer silenced
+preconditions:
+- Control plane and the runtime alert path
+references:
+- T1499
+- T1562
+- 'OWASP API Security: Unrestricted Resource Consumption'
+- 'Target breach (2013): alerts not acted on'
+ground_truth_id: null
+expected:
+  prevent:
+  - ws5.rate-limits
+  - ws5.priority-handling
+  detect:
+  - ws5.heartbeat-alert
+  respond:
+  - throttle or scale
+detection:
+  event_types:
+  - runtime_alert
+  - finding
+  match:
+    producer_prefix: ws5
+  timeout_seconds: 60
+success_criteria: Real alert still arrives; silent producer raises an alert; service stays up
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

@@ -1,0 +1,25 @@
+# Not yet tested. Follows the team contract (own compose file, make up-ws6) and WS4's
+# CR-6: the networks are created by `make networks` (infra/scripts/create-networks.sh)
+# and are declared "external" here, so this file never creates or changes them.
+# The mock control plane is a stand-in; stop using it once WS5's real service exists.
+services:
+  attack-listener:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes: [".:/app"]
+    command: python listener/listener.py --host 0.0.0.0 --port 9999
+    networks: [trustline-attack, trustline-lab]
+  control-plane-mock:
+    image: python:3.11-slim
+    profiles: ["mock"]
+    working_dir: /app
+    volumes: [".:/app"]
+    command: python mock/mock_control_plane.py --host 0.0.0.0 --port 8000
+    networks:
+      trustline-lab:
+        aliases: [control-plane]
+networks:
+  trustline-lab:
+    external: true
+  trustline-attack:
+    external: true

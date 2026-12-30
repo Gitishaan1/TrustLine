@@ -1,0 +1,25 @@
+id: A03
+name: Malicious install script
+stage: Dependencies
+threats: [T-014, T-017, T-023, T-093]
+module: a03_install_script
+payload: Install-time code in setup.py writes the marker file and sends one beacon
+preconditions:
+  - Fake public registry running
+  - WS2 firewall running with the fake registry as its upstream (protected mode)
+  - Listener running
+references: ["T1195.001", "T1059", "CICD-SEC-3", "ua-parser-js hijack (2021)"]
+ground_truth_id: null
+expected:
+  prevent: [ws2.capability-diff, ws2.install-script-rule]
+  detect: [ws2.package_decision, ws6.build-recorder]
+  respond: [ws2.block]
+detection:
+  event_types: [package_decision, finding]
+  match:
+    subject_contains: "pyfmt-helpers-{RUN_TAG}"      # ctx.tag() puts the first 8 characters of the run ID in the name
+    payload_exclude:
+      decision: [allow]          # the firewall also reports harmless allow decisions
+  timeout_seconds: 10
+success_criteria: Firewall holds the package; no marker file and no beacon
+difficulty: Easy

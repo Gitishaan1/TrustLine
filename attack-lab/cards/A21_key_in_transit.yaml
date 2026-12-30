@@ -1,0 +1,35 @@
+# A21: Key material in transit and logs
+id: A21
+name: Key material in transit and logs
+stage: Artifact
+threats:
+- T-036
+- T-101
+module: a21_key_in_transit
+payload: Passive capture and log search, using a fake key
+preconditions:
+- Traffic capture on the lab network during a signing run
+references:
+- T1557
+- T1552
+- CICD-SEC-6
+- CICD-SEC-10
+- Travis CI secrets exposure (2021)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.encrypted-channel
+  - ws4.secret-masking
+  detect:
+  - ws6.secret-scan-of-logs
+  respond:
+  - rotate the key
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws6
+  timeout_seconds: 60
+success_criteria: No key material anywhere; traffic encrypted
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

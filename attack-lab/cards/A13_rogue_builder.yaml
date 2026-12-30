@@ -1,0 +1,35 @@
+# A13: Rogue or backdoored builder
+id: A13
+name: Rogue or backdoored builder
+stage: Build
+threats:
+- T-024
+- T-034
+module: a13_rogue_builder
+payload: Binary that differs by a marker string
+preconditions:
+- Two builders and the reproducibility check (R3 from WS4)
+references:
+- T1195.002
+- CICD-SEC-7
+- CICD-SEC-9
+- SolarWinds (2020)
+- XZ Utils (2024)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.builder-identity-check
+  detect:
+  - ws4.reproducibility-mismatch
+  respond:
+  - ws4.block
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws4
+    payload_contains: '{RUN_TAG}'        # the finding carries the commit, and ctx.tag('commit') is in it
+  timeout_seconds: 10
+success_criteria: Mismatch detected; image refused
+difficulty: Hard
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'
