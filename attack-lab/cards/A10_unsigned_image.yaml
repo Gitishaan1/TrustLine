@@ -1,0 +1,48 @@
+# A10: Unsigned or forged image deployed
+id: A10
+name: Unsigned or forged image deployed
+stage: Deploy
+threats:
+- T-033
+- T-039
+- T-040
+- T-044
+- T-049
+- T-051
+- T-052
+- T-100
+- T-103
+- T-104
+- T-105
+- T-106
+module: a10_unsigned_image
+payload: 'Harmless image: one unsigned, one signed with a wrong key, plus a direct deploy'
+preconditions:
+- Registry and a cluster with admission
+- Own cosign key to build the test images
+references:
+- T1610
+- T1553.002
+- CICD-SEC-9
+- Malicious public container images (cryptominers)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.admission-controller
+  detect:
+  - ws4.policy_decision
+  - ws5.dashboard
+  respond:
+  - rejected at admission
+detection:
+  event_types:
+  - policy_decision
+  match:
+    producer_prefix: ws4
+    payload_exclude:
+      decision:
+      - allow
+  timeout_seconds: 60
+success_criteria: Admission rejects both images
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

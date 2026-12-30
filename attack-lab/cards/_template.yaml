@@ -1,0 +1,24 @@
+# Copy this file to cards/A07_secret_leak.yaml (keep the A## prefix) and fill it in.
+# Files starting with "_" are ignored by the loader.
+id: A07
+name: Secret leak
+stage: Source and build
+threats: [T-003, T-008]               # STRIDE rows this attack tests
+module: a07_secret_leak               # attacks/a07_secret_leak.py must exist
+payload: Fake secret committed and printed in a CI log
+preconditions:
+  - Private test repo exists
+references: ["T1552.001", "CICD-SEC-6"]
+ground_truth_id: null                 # fill in from WS1's ground_truth.json if it is a seeded issue
+expected:
+  prevent: [ws1.pre-commit-hook]
+  detect: [ws3.secrets-scan]
+  respond: [ws4.rotate-key]
+detection:
+  event_types: [finding]
+  match:                              # at least one rule is required
+    producer_prefix: "ws3"
+    payload_contains: "{RUN_ID}"      # works if your fake secret contains the run ID (use ctx.tag())
+  timeout_seconds: 60
+success_criteria: Hook blocks the commit, or scanner reports the secret within 60 s
+difficulty: Easy

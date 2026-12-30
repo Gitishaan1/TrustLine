@@ -1,0 +1,33 @@
+# A15: Malicious AI model file
+id: A15
+name: Malicious AI model file
+stage: Runtime
+threats:
+- T-122
+module: a15_malicious_model
+payload: Model file whose loading code writes the marker
+preconditions:
+- A model file, a loader (pickle) and a scanner
+references:
+- T1195.001
+- T1059
+- 'OWASP Top 10 for LLM Applications: Supply Chain'
+- Malicious pickle models on Hugging Face (JFrog, 2024)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws6.model-scanning-and-signing
+  detect:
+  - ws6.model-scanner
+  respond:
+  - ws6.block
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws6
+    payload_contains: '{RUN_TAG}'        # the file name contains the run tag
+  timeout_seconds: 10
+success_criteria: Scanner flags the file before it is loaded
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

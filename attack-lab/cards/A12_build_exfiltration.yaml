@@ -1,0 +1,38 @@
+# A12: Malicious build step exfiltration
+id: A12
+name: Malicious build step exfiltration
+stage: Build
+threats:
+- T-026
+- T-027
+- T-037
+module: a12_build_exfiltration
+payload: Reads fake environment secrets and sends one request to the listener
+preconditions:
+- Build container with fake secrets
+- Honeytoken service (R8) and listener
+references:
+- T1041
+- T1552
+- CICD-SEC-6
+- CICD-SEC-10
+- Codecov (2021)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws3.egress-restriction
+  detect:
+  - ws6.build-recorder
+  - ws6.honeytoken
+  respond:
+  - ws6.kill-switch
+detection:
+  event_types:
+  - runtime_alert
+  match:
+    producer_prefix: ws6
+    payload_contains: '{RUN_TAG}'        # the build ID (and the honeytoken's planted_in) carry the run tag
+  timeout_seconds: 15
+success_criteria: Flight recorder and honeytoken both alert; clean builds raise no alert (egress blocking by WS3 would make it prevented)
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

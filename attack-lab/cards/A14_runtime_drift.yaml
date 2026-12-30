@@ -1,0 +1,36 @@
+# A14: Runtime drift
+id: A14
+name: Runtime drift
+stage: Runtime
+threats:
+- T-061
+- T-066
+- T-069
+- T-112
+module: a14_runtime_drift
+payload: Extra harmless binary and an unlisted library started inside a running container; also stopping the sensor
+preconditions:
+- Falco running and a container to attack
+references:
+- T1059
+- T1105
+- T1562.001
+- Tesla Kubernetes cryptomining (2018)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws6.read-only-filesystem-rule
+  detect:
+  - ws6.falco-rule
+  - ws6.sbom-reconciliation
+  respond:
+  - ws6.alert-and-block
+detection:
+  event_types:
+  - runtime_alert
+  match:
+    producer_prefix: ws6
+  timeout_seconds: 30
+success_criteria: Falco rule fires and reconciliation reports drift
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

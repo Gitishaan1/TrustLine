@@ -1,0 +1,36 @@
+# A09: Registry tag overwrite
+id: A09
+name: Registry tag overwrite
+stage: Artifact
+threats:
+- T-043
+- T-102
+- T-108
+- T-109
+module: a09_tag_overwrite
+payload: Second image (differs by a marker file) pushed to an existing tag
+preconditions:
+- A registry (a plain local one is enough to build and self-test)
+references:
+- T1525
+- CICD-SEC-9
+- 'tj-actions (2025): version tags rewritten'
+ground_truth_id: null
+expected:
+  prevent:
+  - ws4.immutable-tags
+  - ws4.deploy-by-digest
+  detect:
+  - ws4.registry-guard
+  respond:
+  - ws4.block
+detection:
+  event_types:
+  - finding
+  match:
+    producer_prefix: ws4
+    payload_contains: '{RUN_TAG}'        # the tag used by the attack contains the run tag (ctx.tag)
+  timeout_seconds: 10
+success_criteria: Registry guard rejects the overwrite
+difficulty: Easy
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

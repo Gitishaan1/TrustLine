@@ -1,0 +1,35 @@
+# A11: Vulnerable library exploitation
+id: A11
+name: Vulnerable library exploitation
+stage: Runtime
+threats:
+- T-059
+- T-070
+- T-110
+module: a11_vulnerable_library
+payload: Safe proof that only sets a flag or writes the marker
+preconditions:
+- App with a library that has a simple, safe-to-trigger flaw (VulnMart's seeded library once WS1 provides it)
+references:
+- T1190
+- 'OWASP Top 10: Vulnerable and Outdated Components'
+- Log4Shell (2021)
+ground_truth_id: null
+expected:
+  prevent:
+  - ws3.sca-gate
+  detect:
+  - ws6.runtime-sensor
+  - ws5.risk-ranking
+  respond:
+  - ws5.alert
+detection:
+  event_types:
+  - runtime_alert
+  - finding
+  match:
+    producer_prefix: ws6
+  timeout_seconds: 60
+success_criteria: Gate blocks earlier, or the runtime sensor flags the exploit
+difficulty: Medium
+notes: 'Draft detection rule: refine it when the defending component exists and its event format is known.'

@@ -1,0 +1,22 @@
+# A00 is not a real attack. It proves the framework works: it can run the
+# payload, let a pretend defender react, and be judged correctly.
+id: A00
+name: Framework self-test
+stage: Self-test
+threats: [T-001]            # placeholder so the card validates; real cards list real STRIDE rows
+module: a00_selftest
+payload: Marker file plus one beacon to the listener
+preconditions:
+  - Listener running
+  - Mock control plane (or the real one) running
+expected:
+  prevent: [simulated control]
+  detect: [simulated defender]
+  respond: []
+detection:
+  event_types: [finding, runtime_alert]
+  match:
+    payload_contains: "{RUN_ID}"      # only an event that mentions THIS run counts
+  timeout_seconds: 3
+success_criteria: Outcome equals the one requested with --param simulate=none|detect|prevent|error
+difficulty: Easy
