@@ -1,0 +1,2 @@
+# LAB-ONLY dependency fixture. Do not install these packages.
+legacy-demo-lib==0.1.0

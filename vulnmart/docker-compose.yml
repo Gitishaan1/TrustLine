@@ -1,0 +1,29 @@
+services:
+  vulnmart-web:
+    build: ./vulnmart-web
+    container_name: vulnmart-web
+    ports:
+      - "8200:8200"
+    networks:
+      - trustline-lab
+
+  vulnmart-api:
+    build: ./vulnmart-api
+    container_name: vulnmart-api
+    ports:
+      - "8201:8201"
+    networks:
+      - trustline-lab
+
+  vulnmart-inventory:
+    build: ./vulnmart-inventory
+    container_name: vulnmart-inventory
+    ports:
+      - "8202:8202"
+    networks:
+      - trustline-lab
+
+networks:
+  trustline-lab:
+    external: true
+    name: trustline-lab

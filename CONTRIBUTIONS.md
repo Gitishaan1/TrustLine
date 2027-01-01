@@ -53,3 +53,16 @@ Add your own section below; do not edit anyone else's.
 - **R1:** benign half measured on real data; malicious half to run inside the isolated lab.
 - **R7:** measured on real incidents. The score alone catches none at threshold 50; weights to be reviewed.
 - **Open:** first event to the control plane once WS5 is running; WS1's `internal_packages.txt` and `ground_truth.json`.
+
+## WS1 — Shrejal Vhatkar
+
+### 2 January 2027
+
+| Date | Contribution | Commit / PR |
+|---|---|---|
+| 2 Jan | Implemented VulnMart API, Web and Inventory service starter files with Dockerfiles and Kubernetes manifests | Pending |
+| 2 Jan | Created VulnMart clean comparison copy | Pending |
+| 2 Jan | Added 8 ground-truth entries and lab-only security fixtures | Pending |
+| 2 Jan | Developed source security checker and repository posture checker | Pending |
+| 2 Jan | Configured pre-commit hooks and Gitleaks | Pending |
+| 2 Jan | Created WS1 README, INTERFACE, ATTACK_SURFACE and HOW_IT_WORKS documentation | Pending |

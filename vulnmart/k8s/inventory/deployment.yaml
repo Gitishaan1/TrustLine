@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnmart-inventory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnmart-inventory
+  template:
+    metadata:
+      labels:
+        app: vulnmart-inventory
+    spec:
+      containers:
+        - name: vulnmart-inventory
+          image: vulnmart-inventory:latest
+          ports:
+            - containerPort: 8202

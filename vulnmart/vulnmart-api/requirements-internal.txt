@@ -1,0 +1,3 @@
+# TrustLine lab-only internal dependency fixture.
+# This package is intentionally not installed by the API Docker build.
+vulnmart-utils==0.1.0

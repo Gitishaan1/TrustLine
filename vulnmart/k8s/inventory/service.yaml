@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnmart-inventory
+spec:
+  selector:
+    app: vulnmart-inventory
+  ports:
+    - protocol: TCP
+      port: 8202
+      targetPort: 8202
+  type: ClusterIP

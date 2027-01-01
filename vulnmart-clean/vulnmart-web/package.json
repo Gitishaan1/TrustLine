@@ -1,0 +1,9 @@
+{
+  "name": "vulnmart-web",
+  "version": "1.0.0",
+  "description": "VulnMart web service for TrustLine",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

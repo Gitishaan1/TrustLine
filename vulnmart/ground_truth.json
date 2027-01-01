@@ -1,0 +1,61 @@
+{
+  "issues": [
+    {
+      "id": "VM-001",
+      "category": "container-configuration",
+      "file": "vulnmart/vulnmart-api/Dockerfile",
+      "expected_tool": "container-scanner",
+      "severity": "medium"
+    },
+    {
+      "id": "VM-002",
+      "category": "kubernetes-image-tag",
+      "file": "vulnmart/k8s/api/deployment.yaml",
+      "expected_tool": "kubernetes-manifest-checker",
+      "severity": "low"
+    },
+    {
+      "id": "VM-003",
+      "category": "kubernetes-image-tag",
+      "file": "vulnmart/k8s/web/deployment.yaml",
+      "expected_tool": "kubernetes-manifest-checker",
+      "severity": "low"
+    },
+    {
+      "id": "VM-004",
+      "category": "kubernetes-image-tag",
+      "file": "vulnmart/k8s/inventory/deployment.yaml",
+      "expected_tool": "kubernetes-manifest-checker",
+      "severity": "low"
+    },
+    {
+      "id": "VM-005",
+      "category": "internal-package",
+      "file": "vulnmart/vulnmart-api/requirements-internal.txt",
+      "expected_tool": "dependency-firewall",
+      "severity": "medium",
+      "package": "vulnmart-utils"
+    },
+    {
+     "id": "VM-006",
+     "category": "kubernetes-privileged-container",
+     "file": "vulnmart/fixtures/k8s/privileged-example.yaml",
+     "expected_tool": "kubernetes-manifest-checker",
+     "severity": "high"
+    },
+    {
+    "id": "VM-007",
+    "category": "ci-workflow",
+    "file": "vulnmart/fixtures/ci/risky-workflow.example.yml",
+    "expected_tool": "workflow-security-scanner",
+    "severity": "low"
+    },
+    {
+    "id": "VM-008",
+    "category": "dependency-version",
+    "file": "vulnmart/fixtures/ci/requirements-legacy.txt",
+    "expected_tool": "dependency-scanner",
+    "severity": "medium"
+    }
+  ]
+}
