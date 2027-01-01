@@ -1,0 +1,17 @@
+services:
+  source-security:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trustline-source-security
+    volumes:
+      - ..:/workspace:ro
+    working_dir: /workspace
+    command: ["python", "source-security/security_check.py"]
+    networks:
+      - trustline-lab
+
+networks:
+  trustline-lab:
+    external: true
+    name: trustline-lab

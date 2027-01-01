@@ -1,0 +1,11 @@
+# LAB-ONLY fixture. Never deploy this manifest.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vulnmart-risky-example
+spec:
+  containers:
+    - name: example
+      image: nginx:1.25
+      securityContext:
+        privileged: true
